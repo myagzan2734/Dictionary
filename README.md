@@ -45,6 +45,16 @@ bölümü), "yer ayırma" (fiil) gibi her anlamın Türkçesini ayrı ayrı gör
 **✍️ Cümle çevirisi** — "I am looking forward to seeing you" gibi ifadeleri ya da "kolay gelsin" gibi deyimleri
 de çevirir.
 
+**🎨 Renkli heceler** — Her kelime hecelerine ayrılır, her hece farklı renkte gösterilir, vurgulu hece altı çizili.
+**Heceleyerek** dinlerken her hece sırayla yanar, sonra kelimenin tamamı okunur.
+
+**🖼️ Öğrenme kartı** — Kelimeyi anlatan görsel, kelime ailesi (*procrastinate → procrastinator*), cümle kalıpları
+(*waste + time / money*) ve sunum slaytlarındaki gibi farklı renklerde örnek cümleler. Cümleyi dinlerken okunan kelime
+karaoke gibi vurgulanır.
+
+**🎓 Dersler** — Orta seviye (B1+) ders kitabının 10 ünitesindeki kelimeler, ders ders. **Sunum modu** ile kelimeler tek tek,
+kaydırarak ya da ok tuşlarıyla geçilir.
+
 **⭐ Kaydet ve çalış** — Öğrenmek istediğin kelimeleri kaydet, **kelime kartlarıyla** tekrar et.
 
 **📶 Çevrimdışı** — Daha önce baktığın kelimeler internet yokken de açılır.
@@ -83,6 +93,9 @@ Ana ekranda kendi simgesiyle, tam ekran bir uygulama olarak açılır. Mağaza y
 | [Wiktionary](https://en.wiktionary.org) | Türkçe çeviri tabloları, İngilizce ve Türkçe kelime tanımları | CC BY-SA 4.0 |
 | [Free Dictionary API](https://dictionaryapi.dev) | IPA, UK/US ses kayıtları, eş/zıt anlamlılar | CC BY-SA |
 | [Datamuse](https://www.datamuse.com/api/) | İngilizce otomatik tamamlama | Ücretsiz |
+| [Openverse](https://openverse.org) / [Wikimedia Commons](https://commons.wikimedia.org) | Kelime görselleri (her görselin altında eser sahibi ve lisansı yazar) | CC lisansları |
+| TeX `hyph-en-us` kalıpları | İngilizce heceleme | Serbest lisans |
+| `data/book.json` | Ders kelimeleri: hece, vurgu, Türkçe, kalıplar ve örnek cümleler | Bu projeye özgün içerik |
 | [MyMemory](https://mymemory.translated.net) | İfade/cümle çevirisi, yedek çeviri | Ücretsiz (anonim: günde ~5000 karakter/IP) |
 
 > MyMemory günlük sınırı yetmezse `js/api.js` içindeki `machineTranslate` fonksiyonunda URL'ye
@@ -116,7 +129,7 @@ git branch -M main && git remote add origin https://github.com/myagzan2734/Dicti
 
 ## Güncelleme yaparken
 
-Dosyaları değiştirdikten sonra `sw.js` içindeki `VERSION` değerini artır (`v1` → `v2`);
+Dosyaları değiştirdikten sonra `sw.js` içindeki `VERSION` değerini artır (ör. `v2` → `v3`);
 böylece kullanıcıların telefonundaki önbellek yeni sürüme geçer.
 
 ## Dosya yapısı
@@ -127,6 +140,13 @@ css/style.css          Tasarım (açık/koyu tema)
 js/app.js              Arayüz, yönlendirme, kaydedilenler, kartlar
 js/api.js              Sözlük kaynakları ve Wiktionary ayrıştırıcı
 js/words.js            Günün kelimesi listesi
+js/syllables.js        İngilizce/Türkçe heceleme ve vurgu
+js/hyph-en.js          İngilizce heceleme kalıpları
+js/speech.js           Hece hece ve karaoke seslendirme
+js/media.js            Kelime görselleri (Openverse / Commons)
+js/learn.js            Öğrenme kartı
+js/book.js             Dersler ve sunum modu
+data/book.json         Ünite/ders kelime verisi
 sw.js                  Çevrimdışı önbellek (service worker)
 manifest.webmanifest   PWA tanımı
 icons/                 Uygulama simgeleri

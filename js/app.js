@@ -3,6 +3,9 @@ import {
   safeDefHTML, escapeHTML as esc, isTurkishText, posTR,
 } from './api.js';
 import { WORDS } from './words.js';
+import { renderLearnCard, autoItem, stopSpeech } from './learn.js';
+import { syllabifyTR } from './syllables.js';
+import { loadBook, findBookItem, renderBookHome, renderLesson, renderSlide } from './book.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -171,6 +174,9 @@ const routes = [
   [/^#\/kaydedilenler$/, () => renderSaved(), 'saved'],
   [/^#\/gecmis$/, () => renderHistory(), 'history'],
   [/^#\/kartlar$/, () => renderCards(), 'cards'],
+  [/^#\/ders$/, () => renderBookHome(view), 'lessons'],
+  [/^#\/ders\/(\d+\.\d+)$/, (m) => renderLesson(view, m[1]), 'lessons'],
+  [/^#\/ders\/(\d+\.\d+)\/(\d+)$/, (m) => renderSlide(view, m[1], +m[2]), 'lessons'],
   [/^#\/(en|tr|ara)\/(.+)$/, (m) => renderLookup(decodeURIComponent(m[2]), m[1]), 'home'],
 ];
 let renderSeq = 0;
@@ -181,8 +187,9 @@ function router() {
     if (m) {
       document.querySelectorAll('.tabbar a').forEach(a => a.classList.toggle('on', a.dataset.tab === tab && (tab !== 'home' || !m[2])));
       renderSeq++;
+      stopSpeech();
       window.scrollTo(0, 0);
-      if (!m[2]) input.value = '';
+      if (!/^#\/(en|tr|ara)\//.test(h)) input.value = '';
       fn(m);
       $('#clearBtn').hidden = !input.value;
       return;
@@ -211,6 +218,9 @@ function renderHome() {
     </section>
     ${h.length ? `<div class="section-title">Son aramalar</div>
       <div class="chips">${h.map(x => `<a class="chip" href="${link(x.word, x.lang)}">${esc(x.word)} <span class="lang-tag">${x.lang.toUpperCase()}</span></a>`).join('')}</div>` : ''}
+    <a class="card promo" href="#/ders">
+      <div><div class="label">Yeni · Dersler</div><b>Ünite ünite kelimeler</b>
+      <div class="small muted">Heceli telaffuz, görseller, cümle kalıpları ve sunum modu</div></div><span class="promo-arrow">›</span></a>
     <div class="section-title">İpuçları</div>
     <section class="card small">
       <ul class="tips" style="margin:0;padding-left:18px">
@@ -346,6 +356,7 @@ function renderEnglish(word, dict, restEn, seq) {
       <div class="pron">${pronItem('UK', uk, 'en-GB')}${pronItem('US', us, 'en-US')}</div>
       <div class="tr-summary"><div class="lbl">Türkçe karşılıkları</div><div class="words" id="trWords">${skeleton(1)}</div></div>
     </section>
+    <div id="learnBox"></div>
     <div id="trGroups"></div>
     ${defsHTML ? `<div class="section-title">İngilizce tanımlar</div><section class="card">${defsHTML}
       <div class="src">Kaynak: <a href="https://dictionaryapi.dev" target="_blank" rel="noopener">Free Dictionary API</a> · <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(display)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)</div></section>` : ''}`;
@@ -353,6 +364,23 @@ function renderEnglish(word, dict, restEn, seq) {
   wireHeader(el, display, 'en', () => trSummary);
   el.querySelectorAll('.play').forEach(b => b.addEventListener('click', () => speak(display, b.dataset.say, b.dataset.audio)));
   wireTranslateButtons(el);
+
+  // öğrenme kartı: ders kitabında varsa hazır veri, yoksa otomatik
+  const audio = { audioUK: uk?.audio || '', audioUS: us?.audio || '' };
+  findBookItem(display).then(item => {
+    if (seq !== renderSeq) return;
+    if (!item) {
+      const exs = [];
+      for (const e of restEn || []) for (const d of e.definitions || []) for (const x of d.parsedExamples || []) {
+        const t = new DOMParser().parseFromString(x.example || '', 'text/html').body.textContent.trim();
+        if (t && t.length < 160 && t.split(/\s+/).length > 3) exs.push(t);
+      }
+      for (const e of dict || []) for (const m of e.meanings || []) for (const d of m.definitions || []) if (d.example) exs.push(d.example);
+      const pos = (restEn?.[0]?.partOfSpeech || dict?.[0]?.meanings?.[0]?.partOfSpeech || '').toLowerCase();
+      item = autoItem(display, { ipa: ipa.split(',')[0], pos, examples: [...new Set(exs)] });
+    }
+    renderLearnCard($('#learnBox'), item, audio);
+  });
 
   // Türkçe çeviriler (Wiktionary), yoksa makine çevirisi
   wiktTurkishTranslations(display).then(async groups => {
@@ -411,12 +439,22 @@ function renderTurkish(word, entries, seq) {
       <div class="pron"><span class="pron-item"><b>TR</b><button class="play" aria-label="Telaffuz">${ICON.play}</button></span></div>
       <div class="tr-summary"><div class="lbl">İngilizce karşılıkları</div><div class="words">${esc(summary) || '—'}</div></div>
     </section>
+    <div id="learnBox"></div>
     <div class="section-title">Anlamlar</div>
     <section class="card">${html}
       <div class="src">Kaynak: <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#Turkish" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)</div></section>`;
   wireHeader(el, word, 'tr', () => summary);
   el.querySelector('.play').addEventListener('click', () => speak(word, 'tr-TR'));
   updateSavedTr(word, 'tr', summary);
+  const trEx = [];
+  for (const e of entries) for (const d of e.definitions || []) for (const x of d.parsedExamples || []) {
+    const txt = (h) => new DOMParser().parseFromString(h || '', 'text/html').body.textContent.trim();
+    if (x.example) trEx.push({ en: txt(x.example), tr: txt(x.translation) });
+  }
+  renderLearnCard($('#learnBox'), {
+    w: word, syl: syllabifyTR(word), stress: -1, pos: (entries[0]?.partOfSpeech || '').toLowerCase(),
+    tr: summary, examples: trEx.slice(0, 3), img: (plain[0] || word).split(/[;,(]/)[0].slice(0, 40),
+  }, { lang: 'tr' });
 }
 
 const LOW_POS = ['symbol', 'letter', 'proper noun', 'abbreviation', 'initialism', 'acronym'];
