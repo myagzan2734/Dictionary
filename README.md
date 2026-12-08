@@ -93,7 +93,8 @@ Ana ekranda kendi simgesiyle, tam ekran bir uygulama olarak açılır. Mağaza y
 | [Wiktionary](https://en.wiktionary.org) | Türkçe çeviri tabloları, İngilizce ve Türkçe kelime tanımları | CC BY-SA 4.0 |
 | [Free Dictionary API](https://dictionaryapi.dev) | IPA, UK/US ses kayıtları, eş/zıt anlamlılar | CC BY-SA |
 | [Datamuse](https://www.datamuse.com/api/) | İngilizce otomatik tamamlama | Ücretsiz |
-| [Openverse](https://openverse.org) / [Wikimedia Commons](https://commons.wikimedia.org) | Kelime görselleri (her görselin altında eser sahibi ve lisansı yazar) | CC lisansları |
+| [Pixabay](https://pixabay.com) | Ders kelimelerinin fotoğrafları (elle seçilip `img/w/` klasörüne indirildi; kartta fotoğrafçı adı ve bağlantısı yazar) | [Pixabay lisansı](https://pixabay.com/service/license-summary/) |
+| [OpenMoji](https://openmoji.org) | Diğer kelimeler için resimli simgeler | CC BY-SA 4.0 |
 | TeX `hyph-en-us` kalıpları | İngilizce heceleme | Serbest lisans |
 | `data/book.json` | Ders kelimeleri: hece, vurgu, Türkçe, kalıplar ve örnek cümleler | Bu projeye özgün içerik |
 | [MyMemory](https://mymemory.translated.net) | İfade/cümle çevirisi, yedek çeviri | Ücretsiz (anonim: günde ~5000 karakter/IP) |
@@ -143,10 +144,12 @@ js/words.js            Günün kelimesi listesi
 js/syllables.js        İngilizce/Türkçe heceleme ve vurgu
 js/hyph-en.js          İngilizce heceleme kalıpları
 js/speech.js           Hece hece ve karaoke seslendirme
-js/media.js            Kelime görselleri (Openverse / Commons)
+js/media.js            Kelime görselleri (Pixabay fotoğrafı / OpenMoji simgesi)
 js/learn.js            Öğrenme kartı
 js/book.js             Dersler ve sunum modu
 data/book.json         Ünite/ders kelime verisi
+data/emoji.json        Kelime → OpenMoji simge eşlemesi
+img/w/                 Ders kelimelerinin fotoğrafları (Pixabay)
 sw.js                  Çevrimdışı önbellek (service worker)
 manifest.webmanifest   PWA tanımı
 icons/                 Uygulama simgeleri

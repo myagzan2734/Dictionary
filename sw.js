@@ -1,17 +1,17 @@
 // Lügat service worker: uygulama kabuğunu önbelleğe alır, sözlük yanıtlarını çevrimdışı için saklar.
 // Dosyaları değiştirdiğinde VERSION'ı artır ki kullanıcılar yeni sürümü alsın.
-const VERSION = 'v2';
+const VERSION = 'v4';
 const SHELL = `lugat-shell-${VERSION}`;
 const DATA = 'lugat-data';
 const DATA_MAX = 400;
 
 const ASSETS = [
   './', './index.html', './css/style.css', './js/app.js', './js/api.js', './js/words.js',
-  './js/syllables.js', './js/hyph-en.js', './js/speech.js', './js/media.js', './js/learn.js', './js/book.js', './data/book.json',
+  './js/syllables.js', './js/hyph-en.js', './js/speech.js', './js/media.js', './js/learn.js', './js/book.js', './data/book.json', './data/emoji.json',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 const API_HOSTS = ['en.wiktionary.org', 'api.dictionaryapi.dev', 'api.mymemory.translated.net', 'api.datamuse.com',
-  'api.openverse.org', 'commons.wikimedia.org', 'upload.wikimedia.org', 'live.staticflickr.com'];
+  'cdn.jsdelivr.net'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (e) => {
       const cache = await caches.open(DATA);
       try {
         const res = await fetch(req);
-        if (res.ok) { cache.put(req, res.clone()); trim(cache); }
+        if (res.ok || res.type === 'opaque') { cache.put(req, res.clone()); trim(cache); }
         return res;
       } catch {
         const hit = await cache.match(req);

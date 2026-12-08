@@ -2,7 +2,7 @@
 // cümle kalıpları ve kelime kelime renklenen örnek cümleler.
 import { syllabifyEN, stressIndexEN, syllabifyTR, stressFromIPA } from './syllables.js';
 import { spellSyllables, sayWord, karaoke, sentenceHTML, stopSpeech } from './speech.js';
-import { findImage } from './media.js';
+import { imageFor } from './media.js';
 import { machineTranslate, escapeHTML as esc, posTR } from './api.js';
 
 const ICON = {
@@ -93,7 +93,7 @@ export function renderLearnCard(container, item, opts = {}) {
         </div>
         ${item.tr ? `<div class="learn-tr">${esc(item.tr)}</div>` : ''}
       </div>
-      <figure class="learn-img" data-q="${esc(item.img || item.w)}"><div class="img-ph"></div></figure>
+      <figure class="learn-img"><div class="img-ph"></div></figure>
     </div>
     ${item.family?.length ? `<div class="family"><span class="k">Kelime ailesi</span>${item.family.map(f =>
       `<a class="chip" href="${link(f.w, 'en')}"><b>${esc(f.w)}</b> <span class="muted small">(${esc(f.pos)})</span>${f.tr ? ` <span class="small">${esc(f.tr)}</span>` : ''}</a>`).join('')}</div>` : ''}
@@ -119,11 +119,12 @@ export function renderLearnCard(container, item, opts = {}) {
 
   // görsel
   const fig = root.querySelector('.learn-img');
-  findImage(fig.dataset.q, item.w).then(img => {
-    if (!img) { fig.remove(); return; }
-    fig.innerHTML = `<img src="${esc(img.src)}" alt="${esc(item.w)}" loading="lazy" referrerpolicy="no-referrer">`;
+  imageFor(item).then(img => {
+    if (!img || !root.isConnected) { fig.remove(); return; }
+    fig.classList.toggle('emoji', img.kind === 'emoji');
+    fig.innerHTML = `<img src="${esc(img.src)}" alt="${esc(item.w)}" loading="lazy">`;
     fig.querySelector('img').onerror = () => fig.remove();
-    root.querySelector('.img-credit').innerHTML = `Görsel: <a href="${esc(img.link)}" target="_blank" rel="noopener">${esc(img.title).slice(0, 60)}</a>${img.by ? ' · ' + esc(img.by) : ''} · <a href="${esc(img.licUrl)}" target="_blank" rel="noopener">${esc(img.lic)}</a>`;
+    root.querySelector('.img-credit').innerHTML = `Görsel: <a href="${esc(img.link)}" target="_blank" rel="noopener">${esc(img.title)}</a>${img.by ? ' · ' + esc(img.by) : ''} · <a href="${esc(img.licUrl)}" target="_blank" rel="noopener">${esc(img.lic)}</a>`;
   });
 
   // otomatik kartlarda kalıpları Datamuse'tan getir
