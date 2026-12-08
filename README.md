@@ -1,9 +1,69 @@
-# Lügat — İngilizce ⇄ Türkçe Sözlük
+<p align="center">
+  <img src="icons/icon-192.png" width="96" alt="Lügat simgesi">
+</p>
 
-Reklamsız, hızlı, telefona uygulama gibi kurulabilen (PWA) İngilizce-Türkçe / Türkçe-İngilizce sözlük.
-Sunucu, derleme adımı ya da API anahtarı gerektirmez; sadece statik dosyalardan oluşur, GitHub Pages'te ücretsiz çalışır.
+<h1 align="center">Lügat</h1>
 
-## Özellikler
+<p align="center">
+  <b>Reklamsız, hızlı ve ücretsiz İngilizce ⇄ Türkçe sözlük</b><br>
+  Tarayıcıda açılır, telefona uygulama gibi kurulur, internet olmadan da çalışır.
+</p>
+
+<p align="center">
+  <a href="https://myagzan2734.github.io/Dictionary/"><b>▶ Hemen dene</b></a>
+</p>
+
+---
+
+Popüler online sözlükler kapsamlı ama reklamlar, açılır pencereler ve ağır sayfalar yüzünden kullanması yorucu.
+**Lügat** aynı derinliği sade bir arayüzle sunar: kelimeyi yaz, anlamı, telaffuzu ve örnek cümleleriyle
+birlikte anında gör. Hesap, reklam, takip yok.
+
+<p align="center">
+  <img src="docs/screenshots/1-ana-sayfa.jpg" width="200" alt="Ana sayfa">
+  <img src="docs/screenshots/2-en-tr.jpg" width="200" alt="İngilizce-Türkçe arama">
+  <img src="docs/screenshots/3-tr-en.jpg" width="200" alt="Türkçe-İngilizce arama">
+</p>
+<p align="center">
+  <img src="docs/screenshots/4-cumle.jpg" width="200" alt="Cümle çevirisi">
+  <img src="docs/screenshots/5-koyu-tema.jpg" width="200" alt="Koyu tema">
+  <img src="docs/screenshots/6-kartlar.jpg" width="200" alt="Kelime kartları">
+</p>
+
+## Neler yapabilirsin?
+
+**🔍 Çift yönlü arama** — İngilizce ya da Türkçe yaz; dil otomatik algılanır. *can* gibi iki dilde de olan
+kelimelerde iki sekme birden açılır.
+
+**📖 Anlamına göre karşılık** — *book* için yalnızca "kitap" değil; "albüm" (pul defteri), "cilt" (bir eserin
+bölümü), "yer ayırma" (fiil) gibi her anlamın Türkçesini ayrı ayrı görürsün.
+
+**🔊 Doğru telaffuz** — İngiliz ve Amerikan aksanıyla gerçek ses kayıtları ve IPA okunuşu.
+
+**💬 Örnek cümleler** — Her tanımın altında örnek kullanım; tek dokunuşla tanımın ve örneğin Türkçesi.
+
+**✍️ Cümle çevirisi** — "I am looking forward to seeing you" gibi ifadeleri ya da "kolay gelsin" gibi deyimleri
+de çevirir.
+
+**⭐ Kaydet ve çalış** — Öğrenmek istediğin kelimeleri kaydet, **kelime kartlarıyla** tekrar et.
+
+**📶 Çevrimdışı** — Daha önce baktığın kelimeler internet yokken de açılır.
+
+**🌙 Koyu tema, sesle arama, günün kelimesi** ve daha fazlası.
+
+## Telefona kur
+
+| iPhone (Safari) | Android (Chrome) |
+| --- | --- |
+| Siteyi aç → **Paylaş** → **Ana Ekrana Ekle** | Siteyi aç → **⋮** → **Uygulamayı yükle** |
+
+Ana ekranda kendi simgesiyle, tam ekran bir uygulama olarak açılır. Mağaza ya da güncelleme gerekmez.
+
+---
+
+# Geliştirici notları
+
+## Teknik özellikler
 
 - **EN→TR, TR→EN ve otomatik dil algılama** (hem İngilizce hem Türkçe olan kelimelerde iki sekme, ör. *can*)
 - **Anlamlarına göre Türkçe karşılıklar** (Wiktionary çeviri tablolarından, sözcük türüne göre gruplu)
@@ -40,7 +100,7 @@ Sonra tarayıcıda `http://localhost:8000` adresini aç.
 
 ## GitHub Pages'e yükleme
 
-1. GitHub'da yeni bir depo oluştur (ör. `lugat`).
+1. GitHub'da yeni bir depo oluştur (ör. `Dictionary`).
 2. Bu klasörde:
 
 ```bash
@@ -48,18 +108,11 @@ git init && git add . && git commit -m "Lügat sözlük"
 ```
 
 ```bash
-git branch -M main && git remote add origin https://github.com/KULLANICI_ADIN/lugat.git && git push -u origin main
+git branch -M main && git remote add origin https://github.com/myagzan2734/Dictionary.git && git push -u origin main
 ```
 
 3. Depoda **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, klasör `/ (root)` seç, kaydet.
-4. Birkaç dakika sonra site `https://KULLANICI_ADIN.github.io/lugat/` adresinde yayında olur.
-
-## Telefona uygulama olarak kurma
-
-- **Android (Chrome):** siteyi aç → menü (⋮) → **Uygulamayı yükle / Ana ekrana ekle**
-- **iPhone (Safari):** siteyi aç → Paylaş → **Ana Ekrana Ekle**
-
-Uygulama tam ekran açılır ve kendi simgesiyle görünür.
+4. Birkaç dakika sonra site `https://myagzan2734.github.io/Dictionary/` adresinde yayında olur.
 
 ## Güncelleme yaparken
 
