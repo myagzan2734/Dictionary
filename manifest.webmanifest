@@ -1,0 +1,22 @@
+{
+  "name": "Lügat — İngilizce ⇄ Türkçe Sözlük",
+  "short_name": "Lügat",
+  "description": "Reklamsız İngilizce-Türkçe / Türkçe-İngilizce sözlük",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f7f5",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Kaydedilenler", "url": "./#/kaydedilenler" },
+    { "name": "Kelime kartları", "url": "./#/kartlar" }
+  ]
+}

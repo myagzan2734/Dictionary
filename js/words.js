@@ -1,0 +1,21 @@
+// "Günün kelimesi" için B2–C1 seviyesinde kelime listesi. İstediğin gibi genişletebilirsin.
+export const WORDS = [
+  'abandon', 'abundant', 'accomplish', 'accurate', 'acknowledge', 'acquire', 'adapt', 'adequate', 'advocate', 'affordable',
+  'aggregate', 'allocate', 'ambiguous', 'amend', 'anticipate', 'apparent', 'appreciate', 'arbitrary', 'assess', 'assume',
+  'attain', 'authentic', 'awkward', 'benevolent', 'bias', 'bold', 'brief', 'burden', 'candid', 'capable',
+  'cautious', 'cherish', 'coherent', 'coincide', 'collapse', 'commence', 'compelling', 'comprehensive', 'concise', 'consistent',
+  'contemplate', 'contradict', 'convey', 'crucial', 'curious', 'debris', 'decent', 'deliberate', 'demise', 'deprive',
+  'derive', 'diligent', 'diminish', 'disclose', 'discrepancy', 'distinguish', 'diverse', 'dwell', 'eager', 'elaborate',
+  'eloquent', 'embrace', 'emerge', 'enhance', 'enormous', 'ensure', 'entitle', 'equivalent', 'essential', 'evaluate',
+  'evident', 'exaggerate', 'exceed', 'explicit', 'exploit', 'feasible', 'fierce', 'flourish', 'fragile', 'frugal',
+  'genuine', 'grasp', 'grief', 'hazard', 'hesitate', 'hinder', 'humble', 'hypothesis', 'idle', 'ignite',
+  'illuminate', 'immense', 'implement', 'implicit', 'impose', 'inevitable', 'inherent', 'initiate', 'insight', 'integrity',
+  'intricate', 'intuition', 'invoke', 'jeopardy', 'justify', 'keen', 'leverage', 'linger', 'lucid', 'meticulous',
+  'mitigate', 'modest', 'negligible', 'notion', 'notorious', 'obscure', 'obsolete', 'obstacle', 'ominous', 'outcome',
+  'overwhelm', 'paramount', 'perceive', 'persevere', 'pervasive', 'plausible', 'ponder', 'pragmatic', 'precise', 'prevail',
+  'profound', 'prominent', 'prosper', 'provoke', 'pursue', 'quench', 'reluctant', 'remedy', 'resilient', 'resolve',
+  'retain', 'rigorous', 'robust', 'scarce', 'scrutiny', 'seamless', 'serene', 'sincere', 'skeptical', 'solitude',
+  'sophisticated', 'spontaneous', 'stubborn', 'subtle', 'sufficient', 'sustain', 'tedious', 'tenacious', 'thrive', 'tremendous',
+  'ubiquitous', 'undermine', 'unprecedented', 'utilize', 'vague', 'valid', 'versatile', 'viable', 'vivid', 'vulnerable',
+  'wander', 'weary', 'whereas', 'wholesome', 'wit', 'withstand', 'yearn', 'yield', 'zeal', 'zealous',
+];
