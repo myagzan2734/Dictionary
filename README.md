@@ -99,6 +99,12 @@ Ana ekranda kendi simgesiyle, tam ekran bir uygulama olarak açılır. Mağaza y
 | `data/book.json` | Ders kelimeleri: hece, vurgu, Türkçe, kalıplar ve örnek cümleler | Bu projeye özgün içerik |
 | [MyMemory](https://mymemory.translated.net) | İfade/cümle çevirisi, yedek çeviri | Ücretsiz (anonim: günde ~5000 karakter/IP) |
 
+> **Görseller hakkında:** `img/w/` klasöründeki fotoğraflar Pixabay lisansıyla yalnızca bu uygulamada
+> kelimeleri göstermek için kullanılmaktadır. Bu depodan tek başına dosya olarak yeniden dağıtılamaz,
+> satılamaz veya başka projelerde kullanılamaz; ihtiyacın varsa görseli kendi koşullarıyla doğrudan
+> Pixabay'den al. Her görselin fotoğrafçısı ve kaynak sayfası uygulamada ve `data/book.json` içinde yazar.
+> Olumsuz anlamlı kelimelerde (ör. *annoyed*, *worried*) gerçek kişi fotoğrafı yerine çizim kullanılır.
+
 > MyMemory günlük sınırı yetmezse `js/api.js` içindeki `machineTranslate` fonksiyonunda URL'ye
 > `&de=eposta@adresin.com` eklemek sınırı günde 50.000 karaktere çıkarır.
 
@@ -154,3 +160,10 @@ sw.js                  Çevrimdışı önbellek (service worker)
 manifest.webmanifest   PWA tanımı
 icons/                 Uygulama simgeleri
 ```
+
+## Lisans
+
+Kod [MIT lisansı](LICENSE) ile açıktır. `data/emoji.json` OpenMoji'den türetildiği için
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), `img/w/` görselleri
+[Pixabay lisansı](https://pixabay.com/service/license-summary/) kapsamındadır ve MIT lisansına dahil değildir.
+Ayrıntılar için [LICENSE](LICENSE) dosyasına bak.

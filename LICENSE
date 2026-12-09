@@ -1,0 +1,47 @@
+MIT License
+
+Copyright (c) 2026 myagzan2734
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Third-party content (NOT covered by the MIT license above)
+-------------------------------------------------------------------------------
+
+- data/emoji.json
+  Word-to-emoji index derived from OpenMoji data (https://openmoji.org).
+  Licensed under Creative Commons Attribution-ShareAlike 4.0 International
+  (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+  The OpenMoji images themselves are loaded from the openmoji npm package
+  under the same license.
+
+- img/w/
+  Photos and illustrations from Pixabay (https://pixabay.com), used under the
+  Pixabay Content License: https://pixabay.com/service/license-summary/
+  They are included only to illustrate words inside this app. They may not be
+  redistributed, sold or reused as standalone files from this repository; get
+  them from Pixabay under its own terms instead. Each image's author and source
+  page are listed in data/book.json (picBy, picUrl) and shown in the app.
+
+- js/hyph-en.js
+  English hyphenation patterns from TeX hyph-en-us (Gerard D.C. Kuiken),
+  distributed under their original free license.
+
+- Dictionary data fetched at runtime from Wiktionary and the Free Dictionary
+  API is CC BY-SA licensed and is not stored in this repository.

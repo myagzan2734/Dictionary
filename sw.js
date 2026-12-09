@@ -1,6 +1,6 @@
 // Lügat service worker: uygulama kabuğunu önbelleğe alır, sözlük yanıtlarını çevrimdışı için saklar.
 // Dosyaları değiştirdiğinde VERSION'ı artır ki kullanıcılar yeni sürümü alsın.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `lugat-shell-${VERSION}`;
 const DATA = 'lugat-data';
 const DATA_MAX = 400;
