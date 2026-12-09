@@ -4,6 +4,7 @@ import { syllabifyEN, stressIndexEN, syllabifyTR, stressFromIPA } from './syllab
 import { spellSyllables, sayWord, karaoke, sentenceHTML, stopSpeech } from './speech.js';
 import { imageFor } from './media.js';
 import { machineTranslate, escapeHTML as esc, posTR } from './api.js';
+import { prefs, trHTML } from './prefs.js';
 
 const ICON = {
   play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>',
@@ -56,10 +57,10 @@ function patternLabel(p, w) {
 function sentenceBlock(s, idx, item, lang) {
   const targets = [item.w, ...(item.family || []).map(f => f.w)];
   return `<div class="sent-row">
-    <button class="say-btn" data-say-sent aria-label="Cümleyi dinle">${ICON.play}</button>
+    <button class="say-btn" data-say-sent aria-label="Listen to the sentence">${ICON.play}</button>
     <div class="sent-body">
       <p class="sent col${idx % 4}" lang="${lang}" data-text="${esc(s.en || s.ex)}">${sentenceHTML(s.en || s.ex, targets, esc)}</p>
-      ${s.tr ? `<p class="sent-tr">${esc(s.tr)}</p>` : `<button class="mini-btn" data-tr-sent>Türkçesi</button><p class="sent-tr" hidden></p>`}
+      ${s.tr ? trHTML(s.tr, { cls: 'sent-tr' }) : prefs.tr === 'hide' ? '' : `<button class="mini-btn" data-tr-sent>TR</button><p class="sent-tr" hidden></p>`}
     </div>
   </div>`;
 }
@@ -77,34 +78,35 @@ export function renderLearnCard(container, item, opts = {}) {
   const link = opts.link || ((w, l) => `#/${l}/${encodeURIComponent(w)}`);
   const pats = item.patterns || [];
   const exs = item.examples || [];
-  const lessonBadge = item.lesson ? `<a class="lesson-badge" href="#/ders/${item.lesson}">Ders ${esc(item.lesson)}</a>` : '';
+  const lessonBadge = item.lesson ? `<a class="lesson-badge" href="#/ders/${item.lesson}">Lesson ${esc(item.lesson)}</a>` : '';
 
   container.innerHTML = `<section class="card learn">
-    <div class="learn-head">${lessonBadge}<span class="learn-label">Öğrenme kartı</span></div>
+    <div class="learn-head">${lessonBadge}<span class="learn-label">Word card</span></div>
     <div class="learn-top">
       <div class="learn-word">
         <div class="syl-word" lang="${lang}">${syllableHTML(syl, stress)}</div>
-        <div class="learn-meta">${item.ipa ? `<span class="ipa">${esc(item.ipa)}</span>` : ''}${item.pos ? `<span class="pos-pill">${esc(item.pos)} · ${esc(posTR(item.pos))}</span>` : ''}</div>
-        ${syl.filter(s => s !== '|').length > 1 ? `<div class="syl-count">${syl.filter(s => s !== '|').length} hece${stress >= 0 ? ' · vurgu: <b>' + esc(syl[stress]) + '</b>' : ''}</div>` : ''}
+        <div class="learn-meta">${item.ipa ? `<span class="ipa">${esc(item.ipa)}</span>` : ''}${item.pos ? `<span class="pos-pill">${esc(item.pos)}${prefs.tr === 'show' && posTR(item.pos) !== item.pos ? ' · ' + esc(posTR(item.pos)) : ''}</span>` : ''}</div>
+        ${syl.filter(s => s !== '|').length > 1 ? `<div class="syl-count">${syl.filter(s => s !== '|').length} syllables${stress >= 0 ? ' · stress: <b>' + esc(syl[stress]) + '</b>' : ''}</div>` : ''}
         <div class="learn-btns">
-          <button class="btn primary" data-act="word">${ICON.spk} Dinle</button>
-          <button class="btn" data-act="spell">Heceleyerek</button>
-          <button class="btn" data-act="slow">Yavaş</button>
+          <button class="btn primary" data-act="word">${ICON.spk} Listen</button>
+          <button class="btn" data-act="spell">Syllables</button>
+          <button class="btn" data-act="slow">Slow</button>
         </div>
-        ${item.tr ? `<div class="learn-tr">${esc(item.tr)}</div>` : ''}
+        ${item.def ? `<div class="learn-def">${esc(item.def)}</div>` : ''}
+        ${item.tr ? (lang === 'tr' ? `<div class="learn-tr">${esc(item.tr)}</div>` : trHTML(item.tr, { cls: 'learn-tr' })) : ''}
       </div>
       <figure class="learn-img"><div class="img-ph"></div></figure>
     </div>
-    ${item.family?.length ? `<div class="family"><span class="k">Kelime ailesi</span>${item.family.map(f =>
-      `<a class="chip" href="${link(f.w, 'en')}"><b>${esc(f.w)}</b> <span class="muted small">(${esc(f.pos)})</span>${f.tr ? ` <span class="small">${esc(f.tr)}</span>` : ''}</a>`).join('')}</div>` : ''}
+    ${item.family?.length ? `<div class="family"><span class="k">Word family</span>${item.family.map(f =>
+      `<a class="chip" href="${link(f.w, 'en')}"><b>${esc(f.w)}</b> <span class="muted small">(${esc(f.pos)})</span>${f.tr && prefs.tr === 'show' ? ` <span class="small">${esc(f.tr)}</span>` : ''}</a>`).join('')}</div>` : ''}
     <div class="pats"${pats.length ? '' : ' hidden'}>
-      <h3 class="learn-h">Cümle kalıpları</h3>
+      <h3 class="learn-h">Patterns</h3>
       <div class="pat-list">${pats.map((p, i) => `<div class="pattern">
         <div class="pat-frame">${patternLabel(p.p, item.w)}</div>
         ${p.ex ? sentenceBlock(p, i, item, lang) : ''}
       </div>`).join('')}</div>
     </div>
-    ${exs.length ? `<h3 class="learn-h">Örnek cümleler</h3>
+    ${exs.length ? `<h3 class="learn-h">Examples</h3>
       <div class="ex-list">${exs.map((s, i) => sentenceBlock(s, i + pats.length, item, lang)).join('')}</div>` : ''}
     <div class="src img-credit"></div>
   </section>`;
@@ -124,7 +126,7 @@ export function renderLearnCard(container, item, opts = {}) {
     fig.classList.toggle('emoji', img.kind === 'emoji');
     fig.innerHTML = `<img src="${esc(img.src)}" alt="${esc(item.w)}" loading="lazy">`;
     fig.querySelector('img').onerror = () => fig.remove();
-    root.querySelector('.img-credit').innerHTML = `Görsel: <a href="${esc(img.link)}" target="_blank" rel="noopener">${esc(img.title)}</a>${img.by ? ' · ' + esc(img.by) : ''} · <a href="${esc(img.licUrl)}" target="_blank" rel="noopener">${esc(img.lic)}</a>`;
+    root.querySelector('.img-credit').innerHTML = `Image: <a href="${esc(img.link)}" target="_blank" rel="noopener">${esc(img.title)}</a>${img.by ? ' · ' + esc(img.by) : ''} · <a href="${esc(img.licUrl)}" target="_blank" rel="noopener">${esc(img.lic)}</a>`;
   });
 
   // otomatik kartlarda kalıpları Datamuse'tan getir
@@ -148,11 +150,11 @@ export function wireSentences(root, voice = 'en-GB') {
   root.querySelectorAll('[data-tr-sent]').forEach(b => b.onclick = async () => {
     const p = b.parentElement.querySelector('.sent');
     const out = b.parentElement.querySelector('.sent-tr');
-    b.disabled = true; b.textContent = 'Çevriliyor…';
+    b.disabled = true; b.textContent = '…';
     try {
       const r = await machineTranslate(p.dataset.text, 'en', 'tr');
-      out.textContent = r.text || 'Çeviri bulunamadı'; out.hidden = false; b.remove();
-    } catch { b.disabled = false; b.textContent = 'Türkçesi'; }
+      out.textContent = r.text || 'No translation found'; out.hidden = false; b.remove();
+    } catch { b.disabled = false; b.textContent = 'TR'; }
   });
 }
 

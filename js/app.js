@@ -6,7 +6,10 @@ import { WORDS } from './words.js';
 import { renderLearnCard, autoItem, stopSpeech } from './learn.js';
 import { syllabifyTR } from './syllables.js';
 import { loadBook, findBookItem, renderBookHome, renderLesson, renderSlide } from './book.js';
-import { renderGame } from './game.js';
+import { renderPractice, renderMode } from './practice.js';
+import { renderMe } from './me.js';
+import { store, prefs, trHTML } from './prefs.js';
+import { addToReview, streak, todayStats, dueWords } from './progress.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -14,10 +17,6 @@ const input = $('#q');
 const sugBox = $('#suggest');
 
 // ---------- kalıcı durum ----------
-const store = {
-  get(k, def) { try { const v = localStorage.getItem('lugat.' + k); return v ? JSON.parse(v) : def; } catch { return def; } },
-  set(k, v) { try { localStorage.setItem('lugat.' + k, JSON.stringify(v)); } catch { /* yok say */ } },
-};
 let dir = store.get('dir', 'auto');
 const history = () => store.get('history', []);
 const saved = () => store.get('saved', []);
@@ -30,8 +29,8 @@ function addHistory(word, lang) {
 const isSaved = (word, lang) => saved().some(x => x.word === word && x.lang === lang);
 function toggleSaved(word, lang, tr) {
   let s = saved();
-  if (isSaved(word, lang)) { s = s.filter(x => !(x.word === word && x.lang === lang)); toast('Kaydedilenlerden çıkarıldı'); }
-  else { s.unshift({ word, lang, tr: tr || '', t: Date.now() }); toast('Kaydedildi ★'); }
+  if (isSaved(word, lang)) { s = s.filter(x => !(x.word === word && x.lang === lang)); toast('Removed from saved words'); }
+  else { s.unshift({ word, lang, tr: tr || '', t: Date.now() }); if (lang === 'en') addToReview(word); toast('Saved ★ · added to your review'); }
   store.set('saved', s);
   return isSaved(word, lang);
 }
@@ -70,7 +69,7 @@ function speak(text, lang, audioUrl) {
   tts(text, lang);
 }
 function tts(text, lang) {
-  if (!('speechSynthesis' in window)) { toast('Tarayıcın sesli okumayı desteklemiyor'); return; }
+  if (!('speechSynthesis' in window)) { toast('Your browser cannot read text aloud'); return; }
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
@@ -88,7 +87,7 @@ function setDir(d) {
     const on = b.dataset.dir === d;
     b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
   });
-  input.placeholder = d === 'tr' ? 'Türkçe kelime ara…' : d === 'en' ? 'İngilizce kelime ara…' : 'Kelime veya ifade ara…';
+  input.placeholder = d === 'tr' ? 'Search a Turkish word…' : d === 'en' ? 'Search an English word…' : 'Search a word or phrase…';
 }
 document.querySelectorAll('.dir button').forEach(b => b.addEventListener('click', () => { setDir(b.dataset.dir); input.focus(); }));
 setDir(dir);
@@ -153,8 +152,8 @@ if (SR) {
     r.lang = dir === 'tr' ? 'tr-TR' : 'en-US';
     r.interimResults = false;
     r.onresult = ev => { const t = ev.results[0][0].transcript; input.value = t; go(t); };
-    r.onerror = () => toast('Ses algılanamadı');
-    r.start(); toast('Dinliyorum…');
+    r.onerror = () => toast('Could not hear you');
+    r.start(); toast('Listening…');
   });
 }
 
@@ -172,13 +171,16 @@ $('#themeBtn').addEventListener('click', () => {
 // ---------- yönlendirme ----------
 const routes = [
   [/^#\/?$/, () => renderHome(), 'home'],
-  [/^#\/kaydedilenler$/, () => renderSaved(), 'saved'],
-  [/^#\/gecmis$/, () => renderHistory(), 'history'],
-  [/^#\/kartlar$/, () => renderCards(), 'cards'],
+  [/^#\/kaydedilenler$/, () => renderWords('saved'), 'words'],
+  [/^#\/gecmis$/, () => renderWords('history'), 'words'],
+  [/^#\/kartlar$/, () => { location.replace('#/pratik/review'); }, 'practice'],
+  [/^#\/oyun(?:\/.*)?$/, () => { location.replace('#/pratik/guess'); }, 'practice'],
+  [/^#\/pratik$/, () => renderPractice(view), 'practice'],
+  [/^#\/pratik\/(\w+)$/, (m) => renderMode(view, m[1]), 'practice'],
+  [/^#\/me$/, () => renderMe(view, { onTheme: applyTheme }), 'me'],
   [/^#\/ders$/, () => renderBookHome(view), 'lessons'],
   [/^#\/ders\/(\d+\.\d+)$/, (m) => renderLesson(view, m[1]), 'lessons'],
   [/^#\/ders\/(\d+\.\d+)\/(\d+)$/, (m) => renderSlide(view, m[1], +m[2]), 'lessons'],
-  [/^#\/oyun(?:\/(\d+(?:\.\d+)?))?$/, (m) => renderGame(view, m[1] || ''), 'game'],
   [/^#\/(en|tr|ara)\/(.+)$/, (m) => renderLookup(decodeURIComponent(m[2]), m[1]), 'home'],
 ];
 let renderSeq = 0;
@@ -208,40 +210,33 @@ function wordOfDay() {
   return WORDS[n % WORDS.length];
 }
 function renderHome() {
-  document.title = 'Lügat — İngilizce ⇄ Türkçe Sözlük';
+  document.title = 'Lügat — English ⇄ Turkish Dictionary';
   const w = wordOfDay();
-  const h = history().slice(0, 12);
+  const h = history().slice(0, 10);
+  const t = todayStats(); const goal = prefs.goal; const due = dueWords().length;
   view.innerHTML = `
-    ${navigator.onLine ? '' : '<div class="offline-banner">Çevrimdışısın — yalnızca daha önce aradığın kelimeler görüntülenebilir.</div>'}
+    ${navigator.onLine ? '' : '<div class="offline-banner">You are offline — only words you looked up before are available.</div>'}
+    <a class="card today-strip" href="#/pratik">
+      <span class="ring sm" style="--p:${Math.min(1, t.answers / goal)}"><span>${Math.min(t.answers, goal)}</span></span>
+      <span class="ts-body"><b>${t.answers >= goal ? 'Daily goal reached 🎉' : `Today ${Math.min(t.answers, goal)}/${goal}`}</b>
+        <span class="muted small">${due ? `${due} word${due > 1 ? 's' : ''} to review` : 'Practise a few words'} · 🔥 ${streak()}</span></span>
+      <span class="promo-arrow">›</span>
+    </a>
     <section class="card wotd">
-      <div class="label">Günün kelimesi</div>
+      <div class="label">Word of the day</div>
       <h2><a href="${link(w, 'en')}">${esc(w)}</a></h2>
-      <div id="wotdTr" class="muted">${skeleton(1)}</div>
+      <div id="wotdTr" class="muted">${prefs.tr === 'hide' ? '<span class="small">Tap the word to learn it.</span>' : skeleton(1)}</div>
     </section>
-    ${h.length ? `<div class="section-title">Son aramalar</div>
-      <div class="chips">${h.map(x => `<a class="chip" href="${link(x.word, x.lang)}">${esc(x.word)} <span class="lang-tag">${x.lang.toUpperCase()}</span></a>`).join('')}</div>` : ''}
-    <a class="card promo game-promo" href="#/oyun">
-      <div><div class="label">Yeni · Oyun</div><b>Resimli tahmin 🎯</b>
-      <div class="small muted">Görsele ve ipucuna bak, İngilizcesini yaz — puan topla, rekor kır</div></div><span class="promo-arrow">›</span></a>
-    <a class="card promo" href="#/ders">
-      <div><div class="label">Dersler</div><b>Ünite ünite kelimeler</b>
-      <div class="small muted">Heceli telaffuz, görseller, cümle kalıpları ve sunum modu</div></div><span class="promo-arrow">›</span></a>
-    <div class="section-title">İpuçları</div>
-    <section class="card small">
-      <ul class="tips" style="margin:0;padding-left:18px">
-        <li><b>Oto</b> modunda kelimenin dili otomatik algılanır; hem İngilizce hem Türkçe olan kelimelerde iki sekme görürsün.</li>
-        <li>İfade veya cümle de yazabilirsin (ör. <a href="#/ara/${encodeURIComponent('give up')}">give up</a>, <a href="#/tr/${encodeURIComponent('kolay gelsin')}">kolay gelsin</a>).</li>
-        <li>Tanımlardaki kelimelere dokunarak o kelimeye geçebilirsin.</li>
-        <li>★ ile kaydettiğin kelimeleri <a href="#/kartlar">Kartlar</a> bölümünde çalışabilirsin.</li>
-        <li>Telefonda tarayıcı menüsünden <b>Ana ekrana ekle</b> diyerek uygulama gibi kullanabilirsin.</li>
-      </ul>
-    </section>`;
+    ${h.length ? `<div class="section-title">Recent searches</div>
+      <div class="chips">${h.map(x => `<a class="chip" href="${link(x.word, x.lang)}">${esc(x.word)} <span class="lang-tag">${x.lang.toUpperCase()}</span></a>`).join('')}</div>` : `
+      <p class="muted small center" style="margin-top:18px">Search any English or Turkish word or phrase — e.g. <a href="#/ara/${encodeURIComponent('give up')}">give up</a>.</p>`}`;
+  if (prefs.tr === 'hide') return;
   const seq = renderSeq;
   wiktTurkishTranslations(w).then(groups => {
     if (seq !== renderSeq) return;
     const words = summaryWords(groups, 6);
-    $('#wotdTr').innerHTML = words.length ? `<span class="tr-line">${words.map(esc).join(', ')}</span>` : 'Anlamı için dokun.';
-  }).catch(() => { if (seq === renderSeq) $('#wotdTr').textContent = 'Anlamı için dokun.'; });
+    $('#wotdTr').innerHTML = words.length ? trHTML(words.join(', '), { cls: 'tr-line' }) : '<span class="small">Tap the word to learn it.</span>';
+  }).catch(() => { if (seq === renderSeq) $('#wotdTr').textContent = 'Tap the word to learn it.'; });
 }
 
 function summaryWords(groups, max = 8) {
@@ -274,8 +269,8 @@ async function renderLookup(q, mode) {
   }
 
   const tabs = [];
-  if (hasEn) tabs.push(['en', 'İngilizce → Türkçe']);
-  if (hasTr) tabs.push(['tr', 'Türkçe → İngilizce']);
+  if (hasEn) tabs.push(['en', 'English → Turkish']);
+  if (hasTr) tabs.push(['tr', 'Turkish → English']);
   const first = mode === 'tr' ? 'tr' : tabs[0][0];
   view.innerHTML = `${tabs.length > 1 ? `<div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button data-k="${k}" class="${k === first ? 'on' : ''}" role="tab">${l}</button>`).join('')}</div>` : ''}<div id="entry"></div>`;
   const show = (k) => {
@@ -290,10 +285,10 @@ async function renderLookup(q, mode) {
 function headerHTML(word, lang) {
   const s = isSaved(word, lang);
   return `<div class="entry-head">
-    <div><span class="lang-tag">${lang === 'en' ? 'İNGİLİZCE' : 'TÜRKÇE'}</span><h1 class="headword">${esc(word)}</h1></div>
+    <div><span class="lang-tag">${lang === 'en' ? 'ENGLISH' : 'TURKISH'}</span><h1 class="headword">${esc(word)}</h1></div>
     <div class="entry-actions">
-      <button class="icon-btn ${s ? 'saved' : ''}" data-act="save" aria-label="Kaydet" title="Kaydet">${s ? ICON.star : ICON.starO}</button>
-      <button class="icon-btn" data-act="share" aria-label="Paylaş" title="Paylaş">${ICON.share}</button>
+      <button class="icon-btn ${s ? 'saved' : ''}" data-act="save" aria-label="Save" title="Save">${s ? ICON.star : ICON.starO}</button>
+      <button class="icon-btn" data-act="share" aria-label="Share" title="Share">${ICON.share}</button>
     </div></div>`;
 }
 function wireHeader(root, word, lang, getTr) {
@@ -307,7 +302,7 @@ function wireHeader(root, word, lang, getTr) {
     const text = `${word}${getTr() ? ' — ' + getTr() : ''}`;
     try {
       if (navigator.share) await navigator.share({ title: word, text, url });
-      else { await navigator.clipboard.writeText(`${text}\n${url}`); toast('Bağlantı kopyalandı'); }
+      else { await navigator.clipboard.writeText(`${text}\n${url}`); toast('Link copied'); }
     } catch { /* iptal */ }
   });
 }
@@ -323,7 +318,7 @@ function renderEnglish(word, dict, restEn, seq) {
   const uk = pick(/-uk\.mp3$/) || null, us = pick(/-us\.mp3$/) || pick(/-au\.mp3$/) || null;
   const ipa = (dict || []).map(e => e.phonetic).find(Boolean) || phon.map(p => p.text).find(Boolean) || '';
   const pronItem = (label, p, lang) => `<span class="pron-item"><b>${label}</b>
-    <button class="play" data-say="${lang}" data-audio="${esc(p?.audio || '')}" aria-label="${label} telaffuz">${ICON.play}</button>
+    <button class="play" data-say="${lang}" data-audio="${esc(p?.audio || '')}" aria-label="${label} pronunciation">${ICON.play}</button>
     <span class="ipa">${esc(p?.text || ipa)}</span></span>`;
 
   // tanımlar
@@ -334,7 +329,7 @@ function renderEnglish(word, dict, restEn, seq) {
     for (const e of dict || []) for (const m of e.meanings || []) {
       (m.synonyms || []).forEach(x => syn.add(x)); (m.antonyms || []).forEach(x => ant.add(x));
     }
-    defsHTML = restDefsHTML(restEn, 'en') + nyms('Eş anlamlı', syn) + nyms('Zıt anlamlı', ant);
+    defsHTML = restDefsHTML(restEn, 'en') + nyms('Synonyms', syn) + nyms('Antonyms', ant);
   } else if (dict) {
     const byPos = new Map();
     for (const e of dict) for (const m of e.meanings || []) {
@@ -345,26 +340,26 @@ function renderEnglish(word, dict, restEn, seq) {
       byPos.set(m.partOfSpeech, arr);
     }
     for (const [pos, { defs, syn, ant }] of byPos) {
-      defsHTML += `<div class="pos-block"><span class="pos">${esc(pos)} <span class="muted small">(${posTR(pos)})</span></span>
+      defsHTML += `<div class="pos-block"><span class="pos">${esc(pos)}${posHint(pos)}</span>
         <ol class="senses">${defs.slice(0, 12).map(d => `<li>
           <div class="gloss">${esc(d.definition)}</div>
           <div class="tr-slot"></div>
           ${d.example ? `<p class="ex">${highlight(esc(d.example), display)}<span class="ex-tr"></span></p>` : ''}
-          <button class="mini-btn" data-tr="${esc(d.definition)}" ${d.example ? `data-ex="${esc(d.example)}"` : ''}>Türkçesi</button>
+          ${trBtn(d.definition, d.example)}
         </li>`).join('')}</ol>
-        ${nyms('Eş anlamlı', syn)}${nyms('Zıt anlamlı', ant)}</div>`;
+        ${nyms('Synonyms', syn)}${nyms('Antonyms', ant)}</div>`;
     }
   }
 
   el.innerHTML = `<section class="card">
       ${headerHTML(display, 'en')}
       <div class="pron">${pronItem('UK', uk, 'en-GB')}${pronItem('US', us, 'en-US')}</div>
-      <div class="tr-summary"><div class="lbl">Türkçe karşılıkları</div><div class="words" id="trWords">${skeleton(1)}</div></div>
+      ${prefs.tr === 'hide' ? '' : `<div class="tr-summary"><div class="lbl">Turkish</div><div class="words" id="trWords">${prefs.tr === 'tap' ? '<button type="button" class="tr-show" id="trReveal">Show Turkish</button>' : skeleton(1)}</div></div>`}
     </section>
     <div id="learnBox"></div>
-    <div id="trGroups"></div>
-    ${defsHTML ? `<div class="section-title">İngilizce tanımlar</div><section class="card">${defsHTML}
-      <div class="src">Kaynak: <a href="https://dictionaryapi.dev" target="_blank" rel="noopener">Free Dictionary API</a> · <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(display)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)</div></section>` : ''}`;
+    ${defsHTML ? `<div class="section-title">Definitions</div><section class="card">${defsHTML}
+      <div class="src">Source: <a href="https://dictionaryapi.dev" target="_blank" rel="noopener">Free Dictionary API</a> · <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(display)}" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)</div></section>` : ''}
+    <div id="trGroups"></div>`;
 
   wireHeader(el, display, 'en', () => trSummary);
   el.querySelectorAll('.play').forEach(b => b.addEventListener('click', () => speak(display, b.dataset.say, b.dataset.audio)));
@@ -387,23 +382,30 @@ function renderEnglish(word, dict, restEn, seq) {
     renderLearnCard($('#learnBox'), item, audio);
   });
 
-  // Türkçe çeviriler (Wiktionary), yoksa makine çevirisi
+  // Türkçe çeviriler (Wiktionary), yoksa makine çevirisi — ayara göre gösterilir
+  let trHtml = null, wantTr = prefs.tr === 'show';
+  const fillTr = (h) => {
+    trHtml = h;
+    const box = $('#trWords');
+    if (box && wantTr) box.innerHTML = h;
+  };
+  $('#trReveal')?.addEventListener('click', () => { wantTr = true; $('#trWords').innerHTML = trHtml ?? skeleton(1); });
   wiktTurkishTranslations(display).then(async groups => {
     if (seq !== renderSeq) return;
     const words = summaryWords(groups);
     if (words.length) {
       trSummary = words.slice(0, 4).join(', ');
-      $('#trWords').innerHTML = words.map(w => `<a href="${link(w, 'tr')}">${esc(w)}</a>`).join(', ');
-      $('#trGroups').innerHTML = `<div class="section-title">Anlamlarına göre Türkçesi</div><section class="card">${trGroupsHTML(groups)}
-        <div class="src">Kaynak: <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(display)}#Translations" target="_blank" rel="noopener">Wiktionary çeviri tabloları</a> (CC BY-SA)</div></section>`;
+      fillTr(words.map(w => `<a href="${link(w, 'tr')}">${esc(w)}</a>`).join(', '));
+      if (prefs.tr !== 'hide') $('#trGroups').innerHTML = `<details class="card tr-details"${prefs.tr === 'show' ? ' open' : ''}><summary>Turkish by meaning</summary>${trGroupsHTML(groups)}
+        <div class="src">Source: <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(display)}#Translations" target="_blank" rel="noopener">Wiktionary translation tables</a> (CC BY-SA)</div></details>`;
     } else {
       const mt = await machineTranslate(display, 'en', 'tr').catch(() => null);
       if (seq !== renderSeq) return;
       const all = mt?.text ? [mt.text, ...mt.alts] : [];
       trSummary = all.slice(0, 3).join(', ');
-      $('#trWords').innerHTML = all.length
-        ? `${all.map(w => `<a href="${link(w, 'tr')}">${esc(w)}</a>`).join(', ')} <div class="small muted">Makine çevirisi (MyMemory)</div>`
-        : '<span class="muted small">Türkçe karşılık bulunamadı.</span>';
+      fillTr(all.length
+        ? `${all.map(w => `<a href="${link(w, 'tr')}">${esc(w)}</a>`).join(', ')} <div class="small muted">Machine translation (MyMemory)</div>`
+        : '<span class="muted small">No Turkish equivalent found.</span>');
     }
     updateSavedTr(display, 'en', trSummary);
   });
@@ -414,9 +416,9 @@ function trGroupsHTML(groups) {
   for (const g of groups) { const a = byPos.get(g.pos) || []; a.push(g); byPos.set(g.pos, a); }
   let html = '';
   for (const [pos, gs] of byPos) {
-    html += `<div class="pos-block">${pos ? `<span class="pos">${esc(pos)} <span class="muted small">(${posTR(pos)})</span></span>` : ''}
+    html += `<div class="pos-block">${pos ? `<span class="pos">${esc(pos)}${posHint(pos)}</span>` : ''}
       <ol class="senses">${gs.map(g => `<li>
-        ${g.gloss ? `<div class="gloss">${esc(g.gloss)}</div>` : '<div class="gloss muted">Diğer karşılıklar <span class="small">(doğrulanmamış)</span></div>'}
+        ${g.gloss ? `<div class="gloss">${esc(g.gloss)}</div>` : '<div class="gloss muted">Other translations <span class="small">(unchecked)</span></div>'}
         <div class="tr-line">${g.words.map(w => `<a class="tw" href="${link(w, 'tr')}">${esc(w)}</a>`).join(', ')}</div>
       </li>`).join('')}</ol></div>`;
   }
@@ -441,13 +443,13 @@ function renderTurkish(word, entries, seq) {
   const summary = plain.slice(0, 3).join('; ');
   el.innerHTML = `<section class="card">
       ${headerHTML(word, 'tr')}
-      <div class="pron"><span class="pron-item"><b>TR</b><button class="play" aria-label="Telaffuz">${ICON.play}</button></span></div>
-      <div class="tr-summary"><div class="lbl">İngilizce karşılıkları</div><div class="words">${esc(summary) || '—'}</div></div>
+      <div class="pron"><span class="pron-item"><b>TR</b><button class="play" aria-label="Pronunciation">${ICON.play}</button></span></div>
+      <div class="tr-summary"><div class="lbl">English</div><div class="words">${esc(summary) || '—'}</div></div>
     </section>
     <div id="learnBox"></div>
-    <div class="section-title">Anlamlar</div>
+    <div class="section-title">Meanings</div>
     <section class="card">${html}
-      <div class="src">Kaynak: <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#Turkish" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)</div></section>`;
+      <div class="src">Source: <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(word)}#Turkish" target="_blank" rel="noopener">Wiktionary</a> (CC BY-SA)</div></section>`;
   wireHeader(el, word, 'tr', () => summary);
   el.querySelector('.play').addEventListener('click', () => speak(word, 'tr-TR'));
   updateSavedTr(word, 'tr', summary);
@@ -465,7 +467,7 @@ function renderTurkish(word, entries, seq) {
 const LOW_POS = ['symbol', 'letter', 'proper noun', 'abbreviation', 'initialism', 'acronym'];
 const posRank = (p) => LOW_POS.includes((p || '').toLowerCase()) ? 1 : 0;
 function restDefsHTML(entries, linkLang) {
-  return [...entries].sort((a, b) => posRank(a.partOfSpeech) - posRank(b.partOfSpeech)).map(e => `<div class="pos-block"><span class="pos">${esc((e.partOfSpeech || '').toLowerCase())} <span class="muted small">(${posTR(e.partOfSpeech)})</span></span>
+  return [...entries].sort((a, b) => posRank(a.partOfSpeech) - posRank(b.partOfSpeech)).map(e => `<div class="pos-block"><span class="pos">${esc((e.partOfSpeech || '').toLowerCase())}${posHint(e.partOfSpeech)}</span>
     <ol class="senses">${e.definitions.filter(d => d.definition).slice(0, 12).map(d => {
       const def = safeDefHTML(d.definition, linkLang);
       const plain = new DOMParser().parseFromString(def, 'text/html').body.textContent.trim();
@@ -473,24 +475,24 @@ function restDefsHTML(entries, linkLang) {
       const exPlain = ex ? new DOMParser().parseFromString(ex, 'text/html').body.textContent.trim() : '';
       return `<li><div class="gloss">${def}</div><div class="tr-slot"></div>
         ${ex ? `<p class="ex">${safeDefHTML(ex, linkLang)}<span class="ex-tr"></span></p>` : ''}
-        <button class="mini-btn" data-tr="${esc(plain)}" ${exPlain ? `data-ex="${esc(exPlain)}"` : ''}>Türkçesi</button></li>`;
+        ${trBtn(plain, exPlain)}</li>`;
     }).join('')}</ol></div>`).join('');
 }
 
 function wireTranslateButtons(root) {
   root.querySelectorAll('[data-tr]').forEach(btn => btn.addEventListener('click', async () => {
     const li = btn.closest('li');
-    btn.disabled = true; btn.textContent = 'Çevriliyor…';
+    btn.disabled = true; btn.textContent = '…';
     try {
       const [d, x] = await Promise.all([
         machineTranslate(btn.dataset.tr, 'en', 'tr'),
         btn.dataset.ex ? machineTranslate(btn.dataset.ex, 'en', 'tr') : null,
       ]);
-      li.querySelector('.tr-slot').innerHTML = `<div class="tr-machine">${esc(d.text || 'Çeviri bulunamadı')}</div>`;
+      li.querySelector('.tr-slot').innerHTML = `<div class="tr-machine">${esc(d.text || 'No translation found')}</div>`;
       if (x?.text) li.querySelector('.ex-tr').textContent = x.text;
       btn.remove();
     } catch {
-      btn.disabled = false; btn.textContent = 'Türkçesi'; toast('Çeviri servisine ulaşılamadı');
+      btn.disabled = false; btn.textContent = 'TR'; toast('Translation service unavailable');
     }
   }));
 }
@@ -516,8 +518,8 @@ async function renderMachine(q, lang, seq, multiWord) {
   if (seq !== renderSeq) return;
   if (!res?.text) {
     view.innerHTML = `<section class="card empty"><h2 class="headword">${esc(q)}</h2>
-      <p>Sonuç bulunamadı${navigator.onLine ? '' : ' (çevrimdışısın)'}.</p>
-      <p class="small">Yazımı kontrol et ya da yukarıdan çeviri yönünü değiştir.</p></section>`;
+      <p>No results${navigator.onLine ? '' : ' (you are offline)'}.</p>
+      <p class="small">Check the spelling or change the direction above.</p></section>`;
     return;
   }
   const [from, to] = pair;
@@ -525,65 +527,42 @@ async function renderMachine(q, lang, seq, multiWord) {
   view.innerHTML = `<section class="card">
       ${headerHTML(q, from)}
       <div class="pron"><span class="pron-item"><b>${from.toUpperCase()}</b><button class="play" data-l="${from === 'en' ? 'en-GB' : 'tr-TR'}" data-t="${esc(q)}">${ICON.play}</button></span></div>
-      <div class="tr-summary"><div class="lbl">${to === 'tr' ? 'Türkçesi' : 'İngilizcesi'}</div>
+      <div class="tr-summary"><div class="lbl">${to === 'tr' ? 'Turkish' : 'English'}</div>
         <div class="mt-box">${esc(res.text)} <button class="play" data-l="${to === 'en' ? 'en-GB' : 'tr-TR'}" data-t="${esc(res.text)}" style="vertical-align:middle">${ICON.play}</button></div>
-        ${res.alts.length ? `<div class="alts small"><span class="muted">Diğer çeviriler:</span> ${res.alts.map(esc).join(' · ')}</div>` : ''}
+        ${res.alts.length ? `<div class="alts small"><span class="muted">Other translations:</span> ${res.alts.map(esc).join(' · ')}</div>` : ''}
       </div>
-      <div class="src">${multiWord ? 'İfade/cümle çevirisi' : 'Sözlükte kayıt bulunamadı; makine çevirisi gösteriliyor'} · Kaynak: MyMemory</div>
+      <div class="src">${multiWord ? 'Phrase translation' : 'Not in the dictionary; showing machine translation'} · Source: MyMemory</div>
     </section>`;
   wireHeader(view, q, from, () => res.text);
   view.querySelectorAll('.play').forEach(b => b.addEventListener('click', () => speak(b.dataset.t, b.dataset.l)));
 }
 
-// ---------- kaydedilenler / geçmiş ----------
-function listPage(title, items, key) {
-  document.title = `${title} — Lügat`;
+// ---------- kelimelerim: kaydedilenler / geçmiş ----------
+function renderWords(tab) {
+  document.title = 'My words — Lügat';
   input.value = '';
-  view.innerHTML = `<div class="section-title" style="margin-top:4px">${title}</div>
-    ${items.length ? `<section class="card"><div class="chips">${items.map((x, i) => `<span class="chip">
-        <a href="${link(x.word, x.lang)}">${esc(x.word)}</a>${x.tr ? `<span class="muted small">${esc(x.tr)}</span>` : ''}
-        <button class="x" data-i="${i}" aria-label="Sil">×</button></span>`).join('')}</div></section>
-      <button class="btn" id="clearAll">Tümünü temizle</button>`
-    : `<section class="card empty">${key === 'saved' ? 'Henüz kelime kaydetmedin. Bir kelime sayfasında ☆ simgesine dokun.' : 'Geçmiş boş.'}</section>`}`;
+  const key = tab === 'history' ? 'history' : 'saved';
+  const items = store.get(key, []);
+  view.innerHTML = `<div class="seg" role="tablist">
+      <a href="#/kaydedilenler" class="${key === 'saved' ? 'on' : ''}" role="tab">Saved <span class="muted small">${saved().length}</span></a>
+      <a href="#/gecmis" class="${key === 'history' ? 'on' : ''}" role="tab">History</a>
+    </div>
+    ${key === 'saved' && items.length ? `<a class="btn primary wide" href="#/pratik/review" style="margin-bottom:12px">Review saved words</a>` : ''}
+    ${items.length ? `<section class="card"><ul class="word-list">${items.map((x, i) => `<li>
+        <a href="${link(x.word, x.lang)}"><b>${esc(x.word)}</b> <span class="lang-tag">${x.lang.toUpperCase()}</span></a>
+        ${x.tr ? trHTML(x.tr, { cls: 'wl-tr', inline: true }) : ''}
+        <button class="x" data-i="${i}" aria-label="Remove">×</button></li>`).join('')}</ul></section>
+      <button class="linkish small" id="clearAll">Clear all</button>`
+    : `<section class="card empty">${key === 'saved' ? 'No saved words yet. Tap ☆ on any word page to save it — saved words are added to your review.' : 'Your search history is empty.'}</section>`}`;
   view.querySelectorAll('.x').forEach(b => b.addEventListener('click', () => {
     const arr = store.get(key, []); arr.splice(+b.dataset.i, 1); store.set(key, arr); router();
   }));
-  $('#clearAll')?.addEventListener('click', () => { if (confirm('Tümü silinsin mi?')) { store.set(key, []); router(); } });
+  $('#clearAll')?.addEventListener('click', () => { if (confirm('Clear the whole list?')) { store.set(key, []); router(); } });
 }
-const renderSaved = () => listPage('Kaydedilenler', saved(), 'saved');
-const renderHistory = () => listPage('Geçmiş', history(), 'history');
 
-// ---------- kelime kartları ----------
-function renderCards() {
-  document.title = 'Kartlar — Lügat';
-  input.value = '';
-  let deck = saved().slice();
-  if (!deck.length) {
-    view.innerHTML = `<div class="section-title" style="margin-top:4px">Kelime kartları</div>
-      <section class="card empty">Kart çalışmak için önce kelime kaydet (☆).</section>`;
-    return;
-  }
-  let i = 0;
-  const draw = () => {
-    const c = deck[i];
-    view.innerHTML = `<div class="section-title" style="margin-top:4px">Kelime kartları · ${i + 1}/${deck.length}</div>
-      <div class="flash" id="flash"><div class="flash-inner">
-        <div class="face"><div><div class="big">${esc(c.word)}</div><div class="muted small">Çevirmek için dokun</div></div></div>
-        <div class="face back"><div><div class="big" style="font-size:26px">${esc(c.tr || '—')}</div>
-          <a class="small" href="${link(c.word, c.lang)}">Ayrıntılar →</a></div></div>
-      </div></div>
-      <div class="flash-ctrl">
-        <button class="btn" id="prev">‹ Önceki</button>
-        <button class="btn" id="shuffle">Karıştır</button>
-        <button class="btn primary" id="next">Sonraki ›</button>
-      </div>`;
-    $('#flash').addEventListener('click', e => { if (!e.target.closest('a')) $('#flash').classList.toggle('flipped'); });
-    $('#prev').onclick = () => { i = (i - 1 + deck.length) % deck.length; draw(); };
-    $('#next').onclick = () => { i = (i + 1) % deck.length; draw(); };
-    $('#shuffle').onclick = () => { deck.sort(() => Math.random() - 0.5); i = 0; draw(); };
-  };
-  draw();
-}
+// Türkçe ayarına göre yardımcılar
+function posHint(pos) { const t = posTR(pos); return prefs.tr === 'show' && t && t !== (pos || '').toLowerCase() ? ` <span class="muted small">(${esc(t)})</span>` : ''; }
+function trBtn(text, ex) { return prefs.tr === 'hide' ? '' : `<button class="mini-btn" data-tr="${esc(text)}" ${ex ? `data-ex="${esc(ex)}"` : ''}>TR</button>`; }
 
 // ---------- başlat ----------
 window.addEventListener('online', () => { if (!location.hash || location.hash === '#/') router(); });

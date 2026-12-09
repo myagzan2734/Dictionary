@@ -55,7 +55,20 @@ karaoke gibi vurgulanır.
 **🎓 Dersler** — Orta seviye (B1+) ders kitabının 10 ünitesindeki kelimeler, ders ders. **Sunum modu** ile kelimeler tek tek,
 kaydırarak ya da ok tuşlarıyla geçilir.
 
-**⭐ Kaydet ve çalış** — Öğrenmek istediğin kelimeleri kaydet, **kelime kartlarıyla** tekrar et.
+**📚 Mini hikâyeler** — Her dersin sonunda o dersin kelimeleriyle yazılmış kısa bir hikâye; vurgulu kelimelere dokununca
+anlamı açılır, hikâye karaoke gibi seslendirilir.
+
+**🎯 Practice: 8 oyun** — Resimli tahmin, tanımdan bul, dinle-yaz, söyle (telaffuz), cümle kur, kelime ailesi,
+hafıza kartları ve 60 saniyelik sprint. Kelimeler tüm derslerden, bir üniteden ya da tek bir dersten seçilebilir.
+
+**🔁 Aralıklı tekrar** — Kaydettiğin ve oyunlarda karşılaştığın kelimeler, unutmaya başlayacağın günlerde
+(1, 3, 7, 14, 30 gün) yeniden karşına çıkar. Yeni kelimeler önce tanıtılır, sonra sorulur.
+
+**🔥 Günlük hedef, seri ve rozetler** — Günlük hedef halkası, gün serisi, XP, seviye (Starter → B2) ve 15 rozet.
+Herkes için aynı 5 kelimelik **günlük meydan okuma** sonucunu paylaşabilirsin.
+
+**🇬🇧 İngilizce öncelikli** — Arayüz İngilizce; Türkçe destek **Me → Settings** altından *Show / Tap to show / Off*
+olarak ayarlanır (varsayılan: dokununca göster).
 
 **📶 Çevrimdışı** — Daha önce baktığın kelimeler internet yokken de açılır.
 
@@ -82,8 +95,11 @@ Ana ekranda kendi simgesiyle, tam ekran bir uygulama olarak açılır. Mağaza y
 - **Eş ve zıt anlamlılar**; tanımlardaki kelimelere dokunarak gezinme
 - **İfade ve cümle çevirisi** (ör. *I am looking forward to seeing you*)
 - **Otomatik tamamlama**, klavyeyle gezinme, `/` kısayolu, sesle arama (destekleyen tarayıcılarda)
-- **Kaydedilenler, geçmiş, kelime kartları (flashcard)**
-- **Resimli tahmin oyunu**: görsel + İngilizce ipucu cümlesine bakıp kelimeyi yaz; 10 sn'de bilemezsen 3 seçenek açılır. Puan, seri bonusu, yıldız ve rekor (ünite/ders seçilebilir)
+- **Kaydedilenler ve geçmiş** (My words)
+- **Practice merkezi**: 8 oyun modu (resimli tahmin, tanım, dinle-yaz, söyle, cümle kur, kelime ailesi, hafıza, sprint); yazarken 10 sn'de bilemezsen 3 seçenek açılır. Puan, seri bonusu, yıldız ve rekor
+- **Aralıklı tekrar (Leitner 0–5)**, günlük hedef, seri, XP, seviye, rozetler, tarihe göre tohumlanan günlük meydan okuma
+- **Ders başına mini hikâye** ve tanım/kelime ailesi cümleleri (özgün içerik, `data/book.json`)
+- **Türkçe destek ayarı** (show / tap / hide); tüm ilerleme yalnızca cihazda (localStorage)
 - **Günün kelimesi**, açık/koyu tema
 - **Çevrimdışı**: uygulama ve daha önce aranan kelimeler internet olmadan açılır
 
@@ -145,7 +161,7 @@ böylece kullanıcıların telefonundaki önbellek yeni sürüme geçer.
 ```
 index.html             Uygulama kabuğu
 css/style.css          Tasarım (açık/koyu tema)
-js/app.js              Arayüz, yönlendirme, kaydedilenler, kartlar
+js/app.js              Arayüz, yönlendirme, sözlük sayfaları, My words
 js/api.js              Sözlük kaynakları ve Wiktionary ayrıştırıcı
 js/words.js            Günün kelimesi listesi
 js/syllables.js        İngilizce/Türkçe heceleme ve vurgu
@@ -153,8 +169,12 @@ js/hyph-en.js          İngilizce heceleme kalıpları
 js/speech.js           Hece hece ve karaoke seslendirme
 js/media.js            Kelime görselleri (Pixabay fotoğrafı / OpenMoji simgesi)
 js/learn.js            Öğrenme kartı
-js/book.js             Dersler ve sunum modu
-js/game.js             Resimli tahmin oyunu
+js/book.js             Dersler, sunum modu ve mini hikâyeler
+js/prefs.js            Ayarlar (Türkçe destek, günlük hedef) ve depolama
+js/progress.js         Aralıklı tekrar, günlük istatistik, seri, XP, seviye, rozetler
+js/quiz.js             Ortak soru motoru (yazma / seçmeli, sonuç ekranı)
+js/practice.js         Practice merkezi ve 8 oyun + tekrar + günlük meydan okuma
+js/me.js               İlerleme, rozetler ve ayarlar sayfası
 data/book.json         Ünite/ders kelime verisi
 data/emoji.json        Kelime → OpenMoji simge eşlemesi
 img/w/                 Ders kelimelerinin fotoğrafları (Pixabay)

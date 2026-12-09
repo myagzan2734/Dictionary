@@ -1,8 +1,8 @@
 {
-  "name": "Lügat — İngilizce ⇄ Türkçe Sözlük",
+  "name": "Lügat — English ⇄ Turkish Dictionary",
   "short_name": "Lügat",
-  "description": "Reklamsız İngilizce-Türkçe / Türkçe-İngilizce sözlük",
-  "lang": "tr",
+  "description": "Ad-free English–Turkish dictionary and vocabulary trainer",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -16,7 +16,7 @@
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "shortcuts": [
-    { "name": "Kaydedilenler", "url": "./#/kaydedilenler" },
-    { "name": "Kelime kartları", "url": "./#/kartlar" }
+    { "name": "Today's review", "url": "./#/pratik/review" },
+    { "name": "Practice", "url": "./#/pratik" }
   ]
 }
