@@ -61,6 +61,11 @@ anlamı açılır, hikâye karaoke gibi seslendirilir.
 **🎯 Practice: 8 oyun** — Resimli tahmin, tanımdan bul, dinle-yaz, söyle (telaffuz), cümle kur, kelime ailesi,
 hafıza kartları ve 60 saniyelik sprint. Kelimeler tüm derslerden, bir üniteden ya da tek bir dersten seçilebilir.
 
+**🧠 Grammar** — Lessons sekmesinde *Vocabulary | Grammar*: Ayna tekniğiyle adım adım 25 dilbilgisi dersi (A1–A2),
+zaman çizelgeli 12 zaman, gelecek yapıları/koşul/edilgen gibi ek yapılar, karşılaştırmalar, 72 düzensiz fiil (liste ve
+kendini test), 15 soruluk zaman testi ve **cümle makinesi** (8 formül; İngilizce cümleyi, Türkçesini ünlü uyumuna göre,
+formülünü ve kuralını anında gösterir). Açıklamalar Türkçe konuşanlar için Türkçedir.
+
 **🔁 Aralıklı tekrar** — Kaydettiğin ve oyunlarda karşılaştığın kelimeler, unutmaya başlayacağın günlerde
 (1, 3, 7, 14, 30 gün) yeniden karşına çıkar. Yeni kelimeler önce tanıtılır, sonra sorulur.
 
@@ -99,6 +104,7 @@ Ana ekranda kendi simgesiyle, tam ekran bir uygulama olarak açılır. Mağaza y
 - **Practice merkezi**: 8 oyun modu (resimli tahmin, tanım, dinle-yaz, söyle, cümle kur, kelime ailesi, hafıza, sprint); yazarken 10 sn'de bilemezsen 3 seçenek açılır. Puan, seri bonusu, yıldız ve rekor
 - **Aralıklı tekrar (Leitner 0–5)**, günlük hedef, seri, XP, seviye, rozetler, tarihe göre tohumlanan günlük meydan okuma
 - **Ders başına mini hikâye** ve tanım/kelime ailesi cümleleri (özgün içerik, `data/book.json`)
+- **Grammar bölümü** (`data/grammar.json` + cümle makinesi motoru; içerik aynı yazarın Next Stop English uygulamasından)
 - **Türkçe destek ayarı** (show / tap / hide); tüm ilerleme yalnızca cihazda (localStorage)
 - **Günün kelimesi**, açık/koyu tema
 - **Çevrimdışı**: uygulama ve daha önce aranan kelimeler internet olmadan açılır
@@ -175,6 +181,9 @@ js/progress.js         Aralıklı tekrar, günlük istatistik, seri, XP, seviye,
 js/quiz.js             Ortak soru motoru (yazma / seçmeli, sonuç ekranı)
 js/practice.js         Practice merkezi ve 8 oyun + tekrar + günlük meydan okuma
 js/me.js               İlerleme, rozetler ve ayarlar sayfası
+js/grammar.js          Grammar: zamanlar, düzensiz fiiller, zaman testi, Ayna dersleri, cümle makinesi
+js/icons.js            Çizgi simgeler
+data/grammar.json      Dilbilgisi içeriği
 data/book.json         Ünite/ders kelime verisi
 data/emoji.json        Kelime → OpenMoji simge eşlemesi
 img/w/                 Ders kelimelerinin fotoğrafları (Pixabay)

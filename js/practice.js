@@ -1,4 +1,5 @@
 // Practice: günlük tekrar, günün meydan okuması ve 8 alıştırma modu tek bir merkezde.
+import { icon } from './icons.js';
 import { loadBook, findBookItem } from './book.js';
 import { imageFor } from './media.js';
 import { syllableHTML } from './learn.js';
@@ -15,14 +16,14 @@ import {
 
 const BACK = '#/pratik';
 export const MODES = [
-  { id: 'guess', icon: '🖼️', name: 'Picture Guess', desc: 'See it, read the clue, type the word' },
-  { id: 'define', icon: '📖', name: 'Definition', desc: 'Guess the word from its meaning' },
-  { id: 'listen', icon: '🎧', name: 'Listen & Type', desc: 'Hear the word and spell it' },
-  { id: 'say', icon: '🎙️', name: 'Say It', desc: 'Practise your pronunciation' },
-  { id: 'build', icon: '🧩', name: 'Build a Sentence', desc: 'Put the words in order' },
-  { id: 'family', icon: '🌳', name: 'Word Family', desc: 'Choose the right form' },
-  { id: 'match', icon: '🃏', name: 'Memory Match', desc: 'Match pictures and words' },
-  { id: 'sprint', icon: '⏱️', name: '60-Second Sprint', desc: 'How many can you get?' },
+  { id: 'guess', icon: 'photo', name: 'Picture Guess', desc: 'See it, read the clue, type the word' },
+  { id: 'define', icon: 'book', name: 'Definition', desc: 'Guess the word from its meaning' },
+  { id: 'listen', icon: 'headphones', name: 'Listen & Type', desc: 'Hear the word and spell it' },
+  { id: 'say', icon: 'mic', name: 'Say It', desc: 'Practise your pronunciation' },
+  { id: 'build', icon: 'puzzle', name: 'Build a Sentence', desc: 'Put the words in order' },
+  { id: 'family', icon: 'family', name: 'Word Family', desc: 'Choose the right form' },
+  { id: 'match', icon: 'cards', name: 'Memory Match', desc: 'Match pictures and words' },
+  { id: 'sprint', icon: 'timer', name: '60-Second Sprint', desc: 'How many can you get?' },
 ];
 const ROUND = 10;
 
@@ -81,14 +82,14 @@ export async function renderPractice(view) {
       </div>
     </section>
     <a class="card daily-card" href="#/pratik/daily">
-      <span class="tile-ico">📅</span>
+      <span class="tile-ico">${icon('calendar', 24)}</span>
       <span><b>Daily challenge</b><span class="muted small">${daily ? `Done today · ${daily.right}/5 · ${daily.score} pts` : '5 words, same for everyone today'}</span></span>
       <span class="promo-arrow">${daily ? '✓' : '›'}</span>
     </a>
     <div class="section-head"><div class="section-title">Games</div>${scopeSelect(d, scope)}</div>
     <div class="mode-grid">${MODES.map(m => {
       const b = best[`${m.id}:${scope || 'all'}`];
-      return `<a class="mode-tile" href="#/pratik/${m.id}"><span class="tile-ico">${m.icon}</span><b>${m.name}</b>
+      return `<a class="mode-tile t${MODES.indexOf(m) % 6}" href="#/pratik/${m.id}"><span class="tile-ico">${icon(m.icon)}</span><b>${m.name}</b>
         <span class="muted small">${m.desc}</span>${b ? `<span class="tile-best">Best ${b}</span>` : ''}</a>`;
     }).join('')}</div>
     <p class="muted small center">${uniqueWords(d, scope).length} words · ${esc(scopeName(d, scope))}</p>`;

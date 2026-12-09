@@ -8,6 +8,7 @@ import { syllabifyTR } from './syllables.js';
 import { loadBook, findBookItem, renderBookHome, renderLesson, renderSlide } from './book.js';
 import { renderPractice, renderMode } from './practice.js';
 import { renderMe } from './me.js';
+import { renderGrammar } from './grammar.js';
 import { store, prefs, trHTML } from './prefs.js';
 import { addToReview, streak, todayStats, dueWords } from './progress.js';
 
@@ -179,6 +180,7 @@ const routes = [
   [/^#\/pratik\/(\w+)$/, (m) => renderMode(view, m[1]), 'practice'],
   [/^#\/me$/, () => renderMe(view, { onTheme: applyTheme }), 'me'],
   [/^#\/ders$/, () => renderBookHome(view), 'lessons'],
+  [/^#\/gramer(?:\/(.+))?$/, (m) => renderGrammar(view, m[1] || ''), 'lessons'],
   [/^#\/ders\/(\d+\.\d+)$/, (m) => renderLesson(view, m[1]), 'lessons'],
   [/^#\/ders\/(\d+\.\d+)\/(\d+)$/, (m) => renderSlide(view, m[1], +m[2]), 'lessons'],
   [/^#\/(en|tr|ara)\/(.+)$/, (m) => renderLookup(decodeURIComponent(m[2]), m[1]), 'home'],

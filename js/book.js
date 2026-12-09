@@ -1,4 +1,5 @@
 // Ders kitabı kelimeleri: ünite → ders → kelime; ders sayfası ve sunum modu.
+import { icon } from './icons.js';
 import { renderLearnCard, syllableHTML, stopSpeech } from './learn.js';
 import { escapeHTML as esc } from './api.js';
 import { prefs, trHTML } from './prefs.js';
@@ -42,7 +43,8 @@ export async function renderBookHome(view) {
   const d = await loadBook();
   if (!d) { view.innerHTML = '<section class="card empty">Could not load lesson data.</section>'; return; }
   const total = d.units.reduce((a, u) => a + u.lessons.reduce((b, l) => b + l.words.length, 0), 0);
-  view.innerHTML = `<div class="section-title" style="margin-top:4px">Lessons · ${total} words</div>
+  view.innerHTML = `<div class="seg"><a href="#/ders" class="on">Vocabulary</a><a href="#/gramer">Grammar</a></div>
+    <div class="section-title" style="margin-top:4px">${total} words</div>
     <p class="small muted" style="margin:0 4px 12px">Intermediate (B1+) vocabulary by unit: syllables, pictures, patterns, example sentences and a short story for every lesson.</p>
     ${d.units.map(u => `<section class="card unit">
       <div class="unit-head"><span class="unit-no">${u.unit}</span><h2>${esc(u.title)}</h2></div>
@@ -68,9 +70,9 @@ export async function renderLesson(view, id) {
       ${l.topic ? `<div class="muted">${esc(l.topic)}</div>` : ''}
       <div class="mastery"><span class="mini-bar"><span style="width:${Math.round(m * 100)}%"></span></span><span class="muted small">${Math.round(m * 100)}% learned</span></div>
       <div class="learn-btns" style="margin-top:12px">
-        <a class="btn primary" href="#/ders/${l.id}/1">▶ Study</a>
-        <button type="button" class="btn" id="lPractice">🎯 Practice</button>
-        ${l.story ? '<a class="btn" href="#story" id="lStory">📖 Story</a>' : ''}
+        <a class="btn primary" href="#/ders/${l.id}/1">${icon('play', 18)} Study</a>
+        <button type="button" class="btn" id="lPractice">${icon('target', 18)} Practice</button>
+        ${l.story ? `<a class="btn" href="#story" id="lStory">${icon('story', 18)} Story</a>` : ''}
       </div>
     </section>
     <div class="word-grid">${l.words.map((w, i) => `<a class="word-tile" href="#/ders/${l.id}/${i + 1}">
