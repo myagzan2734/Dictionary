@@ -83,6 +83,7 @@ Ana ekranda kendi simgesiyle, tam ekran bir uygulama olarak açılır. Mağaza y
 - **İfade ve cümle çevirisi** (ör. *I am looking forward to seeing you*)
 - **Otomatik tamamlama**, klavyeyle gezinme, `/` kısayolu, sesle arama (destekleyen tarayıcılarda)
 - **Kaydedilenler, geçmiş, kelime kartları (flashcard)**
+- **Resimli tahmin oyunu**: görsel + İngilizce ipucu cümlesine bakıp kelimeyi yaz; 10 sn'de bilemezsen 3 seçenek açılır. Puan, seri bonusu, yıldız ve rekor (ünite/ders seçilebilir)
 - **Günün kelimesi**, açık/koyu tema
 - **Çevrimdışı**: uygulama ve daha önce aranan kelimeler internet olmadan açılır
 
@@ -153,6 +154,7 @@ js/speech.js           Hece hece ve karaoke seslendirme
 js/media.js            Kelime görselleri (Pixabay fotoğrafı / OpenMoji simgesi)
 js/learn.js            Öğrenme kartı
 js/book.js             Dersler ve sunum modu
+js/game.js             Resimli tahmin oyunu
 data/book.json         Ünite/ders kelime verisi
 data/emoji.json        Kelime → OpenMoji simge eşlemesi
 img/w/                 Ders kelimelerinin fotoğrafları (Pixabay)

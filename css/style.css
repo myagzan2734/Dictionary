@@ -263,3 +263,57 @@ main { max-width: 820px; margin: 0 auto; padding: 16px; outline: none; }
 .slide-nav { display: flex; gap: 8px; justify-content: space-between; }
 .slide-nav .btn { flex: 1; text-align: center; color: var(--text); }
 .slide-nav .btn.primary { color: var(--brand-ink); }
+
+/* ---------- oyun: resimli tahmin ---------- */
+.chip.on { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.linkish { border: 0; background: none; color: var(--muted); text-decoration: underline; padding: 6px 0; margin-top: 6px; }
+.game-promo { background: linear-gradient(135deg, var(--brand-soft), var(--surface)); }
+.game-promo .label, .game-promo .promo-arrow { color: var(--brand); }
+.game-intro { text-align: center; }
+.game-badge { font-size: 46px; line-height: 1; margin-bottom: 6px; }
+.game-rules { text-align: left; margin: 0 auto; max-width: 340px; padding-left: 20px; color: var(--muted); }
+.game-start { font-size: 18px; padding: 12px 32px; margin-top: 6px; }
+.game-stats { display: flex; gap: 12px; font-size: 14px; color: var(--muted); }
+.game-stats b { color: var(--text); }
+.streak { color: #ea580c; font-weight: 700; }
+.game-card { transition: border-color .2s, box-shadow .2s; }
+.game-card.ok { border-color: var(--c-green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-green) 30%, transparent); }
+.game-card.bad { border-color: var(--c-red); }
+.game-card .learn-img { margin-bottom: 4px; }
+.game-clue { margin: 12px 0 6px; font: 500 19px/1.45 var(--serif); }
+.game-clue p { margin: 0 0 4px; }
+.game-blanks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; }
+.gw { display: inline-flex; gap: 4px; align-items: flex-end; }
+.gw i { width: 14px; height: 2px; background: var(--muted); border-radius: 2px; margin-bottom: 4px; }
+.gw b { font-weight: 700; color: var(--muted); line-height: 1; }
+.game-timer { height: 6px; background: var(--line); border-radius: 6px; overflow: hidden; margin: 8px 0 4px; }
+.game-timer span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), #f59e0b); transition: width .2s linear; }
+.game-form { display: flex; gap: 8px; margin-top: 10px; }
+.game-form input { flex: 1; min-width: 0; font: 600 18px/1.2 var(--sans); padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text); }
+.game-form input:focus { outline: 3px solid color-mix(in srgb, var(--brand) 45%, transparent); }
+.game-form input[readonly] { color: var(--c-green); }
+.game-card.bad .game-form input[readonly] { color: var(--c-red); }
+.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.game-choices { display: grid; gap: 8px; margin-top: 12px; animation: pop .25s ease-out; }
+.game-choices .choice { text-align: left; font-size: 17px; color: var(--text); }
+.choice.right { background: color-mix(in srgb, var(--c-green) 18%, var(--surface)); border-color: var(--c-green); }
+.choice.wrong { background: color-mix(in srgb, var(--c-red) 15%, var(--surface)); border-color: var(--c-red); }
+@keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.game-msg { margin-top: 10px; font-weight: 600; }
+.game-msg.no { color: var(--c-red); }
+.game-msg.close { color: #b45309; }
+.game-msg.yes .game-verdict { color: var(--c-green); }
+.game-msg .game-verdict { font-size: 18px; margin-bottom: 4px; }
+.game-msg .muted { font-weight: 400; }
+.game-msg.no .muted, .game-msg.no .syl-word { color: inherit; }
+.game-msg.no .muted { color: var(--muted); }
+.game-end { text-align: center; }
+.stars { font-size: 40px; color: #f59e0b; letter-spacing: 4px; }
+.stars span { color: var(--line); }
+.record { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: #fef3c7; color: #92400e; font-weight: 700; }
+.game-card .learn-img { aspect-ratio: 16 / 10; max-height: 34vh; width: 100%; }
+.game-card .img-credit { margin-top: 4px; font-size: 11px; }
+.gw i { width: 16px; height: 3px; }
+.game-choices, .game-msg { scroll-margin-bottom: 96px; }

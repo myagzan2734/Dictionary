@@ -1,13 +1,13 @@
 // Lügat service worker: uygulama kabuğunu önbelleğe alır, sözlük yanıtlarını çevrimdışı için saklar.
 // Dosyaları değiştirdiğinde VERSION'ı artır ki kullanıcılar yeni sürümü alsın.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const SHELL = `lugat-shell-${VERSION}`;
 const DATA = 'lugat-data';
 const DATA_MAX = 400;
 
 const ASSETS = [
   './', './index.html', './css/style.css', './js/app.js', './js/api.js', './js/words.js',
-  './js/syllables.js', './js/hyph-en.js', './js/speech.js', './js/media.js', './js/learn.js', './js/book.js', './data/book.json', './data/emoji.json',
+  './js/syllables.js', './js/hyph-en.js', './js/speech.js', './js/media.js', './js/learn.js', './js/book.js', './js/game.js', './data/book.json', './data/emoji.json',
   './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
 ];
 const API_HOSTS = ['en.wiktionary.org', 'api.dictionaryapi.dev', 'api.mymemory.translated.net', 'api.datamuse.com',

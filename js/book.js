@@ -61,6 +61,7 @@ export async function renderLesson(view, id) {
       ${l.topic ? `<div class="muted">${esc(l.topic)}</div>` : ''}
       <div class="learn-btns" style="margin-top:12px">
         <a class="btn primary" href="#/ders/${l.id}/1">▶ Sunum modu</a>
+        <a class="btn" href="#/oyun/${l.id}">🎯 Bu dersle oyna</a>
       </div>
     </section>
     <div class="word-grid">${l.words.map((w, i) => `<a class="word-tile" href="#/ders/${l.id}/${i + 1}">

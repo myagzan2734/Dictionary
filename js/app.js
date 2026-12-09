@@ -6,6 +6,7 @@ import { WORDS } from './words.js';
 import { renderLearnCard, autoItem, stopSpeech } from './learn.js';
 import { syllabifyTR } from './syllables.js';
 import { loadBook, findBookItem, renderBookHome, renderLesson, renderSlide } from './book.js';
+import { renderGame } from './game.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
@@ -177,6 +178,7 @@ const routes = [
   [/^#\/ders$/, () => renderBookHome(view), 'lessons'],
   [/^#\/ders\/(\d+\.\d+)$/, (m) => renderLesson(view, m[1]), 'lessons'],
   [/^#\/ders\/(\d+\.\d+)\/(\d+)$/, (m) => renderSlide(view, m[1], +m[2]), 'lessons'],
+  [/^#\/oyun(?:\/(\d+(?:\.\d+)?))?$/, (m) => renderGame(view, m[1] || ''), 'game'],
   [/^#\/(en|tr|ara)\/(.+)$/, (m) => renderLookup(decodeURIComponent(m[2]), m[1]), 'home'],
 ];
 let renderSeq = 0;
@@ -218,8 +220,11 @@ function renderHome() {
     </section>
     ${h.length ? `<div class="section-title">Son aramalar</div>
       <div class="chips">${h.map(x => `<a class="chip" href="${link(x.word, x.lang)}">${esc(x.word)} <span class="lang-tag">${x.lang.toUpperCase()}</span></a>`).join('')}</div>` : ''}
+    <a class="card promo game-promo" href="#/oyun">
+      <div><div class="label">Yeni · Oyun</div><b>Resimli tahmin 🎯</b>
+      <div class="small muted">Görsele ve ipucuna bak, İngilizcesini yaz — puan topla, rekor kır</div></div><span class="promo-arrow">›</span></a>
     <a class="card promo" href="#/ders">
-      <div><div class="label">Yeni · Dersler</div><b>Ünite ünite kelimeler</b>
+      <div><div class="label">Dersler</div><b>Ünite ünite kelimeler</b>
       <div class="small muted">Heceli telaffuz, görseller, cümle kalıpları ve sunum modu</div></div><span class="promo-arrow">›</span></a>
     <div class="section-title">İpuçları</div>
     <section class="card small">
