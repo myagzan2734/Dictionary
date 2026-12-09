@@ -61,7 +61,9 @@ anlamı açılır, hikâye karaoke gibi seslendirilir.
 **🎯 Practice: 8 oyun** — Resimli tahmin, tanımdan bul, dinle-yaz, söyle (telaffuz), cümle kur, kelime ailesi,
 hafıza kartları ve 60 saniyelik sprint. Kelimeler tüm derslerden, bir üniteden ya da tek bir dersten seçilebilir.
 
-**🧠 Grammar** — Lessons sekmesinde *Vocabulary | Grammar*: Ayna tekniğiyle adım adım 25 dilbilgisi dersi (A1–A2),
+**🎓 Course (A1–C1)** — 6 seviye, 58 ünite, 720+ kelime. Her ünitede 6 adım: kelimeler, dilbilgisi, dinleme (TTS, hız ayarı, dikte), konuşma (gölgeleme + konuşma tanıma, 60 sn serbest konuşma), yazma (otomatik kayıt, örnek cevap) ve ünite testi. Seviye testi, günlük rota, ara/final sınavları (dilbilgisi, kelime, okuma, dinleme, yazma; süre sayacı), seviye pratikleri (karışık kelime, dikte, gölgeleme, kelime sırası, okuma), üniteye kendi kelimeni ekleme. Yeni kelimeler tekrar kutusuna girer; Me sayfasında seviye ilerlemesi, beceri dengesi, son etkinlikler ve ilerlemeyi dışa/içe aktarma.
+
+**🧠 Grammar** — Lessons sekmesinde *Course | Book | Grammar*: Ayna tekniğiyle adım adım 25 dilbilgisi dersi (A1–A2),
 zaman çizelgeli 12 zaman, gelecek yapıları/koşul/edilgen gibi ek yapılar, karşılaştırmalar, 72 düzensiz fiil (liste ve
 kendini test), 15 soruluk zaman testi ve **cümle makinesi** (8 formül; İngilizce cümleyi, Türkçesini ünlü uyumuna göre,
 formülünü ve kuralını anında gösterir). Açıklamalar Türkçe konuşanlar için Türkçedir.
@@ -181,8 +183,10 @@ js/progress.js         Aralıklı tekrar, günlük istatistik, seri, XP, seviye,
 js/quiz.js             Ortak soru motoru (yazma / seçmeli, sonuç ekranı)
 js/practice.js         Practice merkezi ve 8 oyun + tekrar + günlük meydan okuma
 js/me.js               İlerleme, rozetler ve ayarlar sayfası
+js/course.js           Course: seviyeler, üniteler, ders oynatıcı, sınavlar, seviye testi, günlük rota
 js/grammar.js          Grammar: zamanlar, düzensiz fiiller, zaman testi, Ayna dersleri, cümle makinesi
 js/icons.js            Çizgi simgeler
+data/course.json       A1–C1 kurs içeriği (Next Stop English'ten)
 data/grammar.json      Dilbilgisi içeriği
 data/book.json         Ünite/ders kelime verisi
 data/emoji.json        Kelime → OpenMoji simge eşlemesi

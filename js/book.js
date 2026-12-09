@@ -43,7 +43,7 @@ export async function renderBookHome(view) {
   const d = await loadBook();
   if (!d) { view.innerHTML = '<section class="card empty">Could not load lesson data.</section>'; return; }
   const total = d.units.reduce((a, u) => a + u.lessons.reduce((b, l) => b + l.words.length, 0), 0);
-  view.innerHTML = `<div class="seg"><a href="#/ders" class="on">Vocabulary</a><a href="#/gramer">Grammar</a></div>
+  view.innerHTML = `<div class="seg"><a href="#/kurs">Course</a><a href="#/ders" class="on">Book</a><a href="#/gramer">Grammar</a></div>
     <div class="section-title" style="margin-top:4px">${total} words</div>
     <p class="small muted" style="margin:0 4px 12px">Intermediate (B1+) vocabulary by unit: syllables, pictures, patterns, example sentences and a short story for every lesson.</p>
     ${d.units.map(u => `<section class="card unit">

@@ -1,5 +1,6 @@
 // Practice: günlük tekrar, günün meydan okuması ve 8 alıştırma modu tek bir merkezde.
 import { icon } from './icons.js';
+import { findCourseWord, courseNext } from './course.js';
 import { loadBook, findBookItem } from './book.js';
 import { imageFor } from './media.js';
 import { syllableHTML } from './learn.js';
@@ -72,6 +73,7 @@ export async function renderPractice(view) {
   const t = todayStats(); const goal = prefs.goal; const pct = Math.min(1, t.answers / goal);
   const daily = store.get('daily', {})[dayKey()];
   const best = store.get('best', {});
+  const next = await courseNext();
   view.innerHTML = `
     <section class="card today">
       <div class="ring" style="--p:${pct}" aria-label="Daily goal ${t.answers} of ${goal}"><span>${Math.min(t.answers, goal)}<small>/${goal}</small></span></div>
@@ -85,6 +87,11 @@ export async function renderPractice(view) {
       <span class="tile-ico">${icon('calendar', 24)}</span>
       <span><b>Daily challenge</b><span class="muted small">${daily ? `Done today · ${daily.right}/5 · ${daily.score} pts` : '5 words, same for everyone today'}</span></span>
       <span class="promo-arrow">${daily ? '✓' : '›'}</span>
+    </a>
+    <a class="card daily-card course-card" href="${next ? next.href : '#/kurs'}">
+      <span class="tile-ico">${icon('story', 24)}</span>
+      <span><b>${next ? 'Continue the course' : 'A1–C1 course'}</b><span class="muted small">${next ? esc(next.label) : 'Find your level and follow a daily route'}</span></span>
+      <span class="promo-arrow">›</span>
     </a>
     <div class="section-head"><div class="section-title">Games</div>${scopeSelect(d, scope)}</div>
     <div class="mode-grid">${MODES.map(m => {
@@ -379,7 +386,7 @@ async function reviewMode(view, base) {
     due = dueWords();
   }
   const items = [];
-  for (const x of due.slice(0, 20)) items.push((await findBookItem(x.w)) || { w: x.w, tr: savedTr(x.w) });
+  for (const x of due.slice(0, 20)) items.push((await findBookItem(x.w)) || (await findCourseWord(x.w)) || { w: x.w, tr: savedTr(x.w) });
   const st = { i: 0, right: 0, score: 0, again: [] };
   const show = () => {
     if (st.i >= items.length) {

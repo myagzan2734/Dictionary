@@ -7,7 +7,8 @@ import { store } from './prefs.js';
 import { record, celebrate } from './progress.js';
 
 let G = null;
-async function data() {
+export const loadGrammar = () => data();
+export async function data() {
   if (!G) G = await fetch('data/grammar.json').then(r => r.json()).catch(() => null);
   return G;
 }
@@ -138,14 +139,14 @@ function mzNew(){MZ.tg=mzRandom(Object.assign({},MZ),false);MZ.ty=MZ.tg.ty;MZ.wh
 function mzCount(f){let per=0;["+","-","?"].forEach(ty=>{const st={f,ty};const tc=MT[f].filter((x,i)=>tOk(st,i)).length;const ac=f==="modal"?(ty==="?"?4:5):1;per+=ac*tc;});return per*MS.length*MV.length*3*MP.length;}
 
 /* ===================== shared bits ===================== */
-function glText(s) {
+export function glText(s) {
   const terms = G?.glossary || {};
   return esc(s).replace(/(yardımcı fiil|özne|nesne|sıfat|zarf|edat|yalın|çoğul|tekil)(\p{L}*)|\b(V[123])\b/giu, (m, a, b, c) => {
     const k = (a || c).toLocaleLowerCase('tr');
     return terms[k] ? `<button type="button" class="gl-term" data-gl="${esc(k)}">${m}</button>` : m;
   });
 }
-function wireCommon(view) {
+export function wireCommon(view) {
   view.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say, 'en-GB', { rate: 0.9 }));
   view.querySelectorAll('.gl-term').forEach(b => b.onclick = () => {
     view.querySelectorAll('.gl-pop').forEach(p => p.remove());
@@ -157,7 +158,7 @@ function wireCommon(view) {
   });
 }
 const sub = (active) => `<div class="seg">
-  <a href="#/ders" class="${active === 'vocab' ? 'on' : ''}">Vocabulary</a>
+  <a href="#/kurs">Course</a><a href="#/ders">Book</a>
   <a href="#/gramer" class="${active === 'grammar' ? 'on' : ''}">Grammar</a></div>`;
 export const lessonsSeg = sub;
 
@@ -302,7 +303,7 @@ function quizPage(view) {
 }
 
 /* ===================== Mirror lessons ===================== */
-function mirHTML(m) {
+export function mirHTML(m) {
   const P = (s, en) => {
     const o = [];
     s.split(' ').forEach(t => {

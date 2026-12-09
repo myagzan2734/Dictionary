@@ -9,6 +9,7 @@ import { loadBook, findBookItem, renderBookHome, renderLesson, renderSlide } fro
 import { renderPractice, renderMode } from './practice.js';
 import { renderMe } from './me.js';
 import { renderGrammar } from './grammar.js';
+import { renderCourse } from './course.js';
 import { store, prefs, trHTML } from './prefs.js';
 import { addToReview, streak, todayStats, dueWords } from './progress.js';
 
@@ -180,6 +181,7 @@ const routes = [
   [/^#\/pratik\/(\w+)$/, (m) => renderMode(view, m[1]), 'practice'],
   [/^#\/me$/, () => renderMe(view, { onTheme: applyTheme }), 'me'],
   [/^#\/ders$/, () => renderBookHome(view), 'lessons'],
+  [/^#\/kurs(?:\/(.+))?$/, (m) => renderCourse(view, m[1] || ''), 'lessons'],
   [/^#\/gramer(?:\/(.+))?$/, (m) => renderGrammar(view, m[1] || ''), 'lessons'],
   [/^#\/ders\/(\d+\.\d+)$/, (m) => renderLesson(view, m[1]), 'lessons'],
   [/^#\/ders\/(\d+\.\d+)\/(\d+)$/, (m) => renderSlide(view, m[1], +m[2]), 'lessons'],

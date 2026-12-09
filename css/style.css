@@ -651,3 +651,73 @@ a.btn:not(.primary) { color: var(--text); }
 .mfav:first-of-type { border-top: 0; }
 .mfav .x { margin-left: auto; border: 0; background: none; color: var(--muted); font-size: 20px; }
 .lesson-id.done { border-radius: 50%; height: 32px; display: grid; place-items: center; }
+
+/* ---------- v10: Course (A1–C1) ---------- */
+.course-head { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.course-head .ring { width: 70px; height: 70px; }
+.course-head .ring > span { width: 56px; height: 56px; font-size: 18px; }
+.route { padding: 6px; }
+.route-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; padding: 10px; border-radius: 12px; color: var(--text); }
+.route-item:hover { background: var(--surface-2); }
+.route-item + .route-item { border-top: 1px solid var(--line); border-radius: 0 0 12px 12px; }
+.route-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface-2); font-weight: 700; font-size: 13px; color: var(--muted); }
+.route-item.done .route-dot { background: var(--t4-bg); color: var(--t4-ink); }
+.route-item.done .route-t b { color: var(--muted); }
+.route-item .tile-ico { color: var(--brand); }
+.route-t { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.continue, .lv-row { display: flex; align-items: center; gap: 12px; color: var(--text); padding: 12px 16px; }
+.continue:hover, .lv-row:hover { text-decoration: none; border-color: var(--brand); }
+.unit-no { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font: 700 18px var(--serif); flex: none; }
+.lv-code { min-width: 44px; height: 32px; padding: 0 8px; border-radius: 10px; display: inline-grid; place-items: center; font-weight: 800; font-size: 14px; flex: none; }
+.lv-code.t0 { background: var(--t0-bg); color: var(--t0-ink); } .lv-code.t1 { background: var(--t1-bg); color: var(--t1-ink); }
+.lv-code.t2 { background: var(--t2-bg); color: var(--t2-ink); } .lv-code.t3 { background: var(--t3-bg); color: var(--t3-ink); }
+.lv-code.t4 { background: var(--t4-bg); color: var(--t4-ink); } .lv-code.t5 { background: var(--t5-bg); color: var(--t5-ink); }
+.lv-row { margin-bottom: 8px; }
+.lv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.lv-card { display: grid; gap: 4px; text-align: left; border: 2px solid transparent; border-radius: 16px; padding: 14px; }
+.lv-card.t0 { background: var(--t0-bg); color: var(--t0-ink); } .lv-card.t1 { background: var(--t1-bg); color: var(--t1-ink); }
+.lv-card.t2 { background: var(--t2-bg); color: var(--t2-ink); } .lv-card.t3 { background: var(--t3-bg); color: var(--t3-ink); }
+.lv-card.t4 { background: var(--t4-bg); color: var(--t4-ink); } .lv-card.t5 { background: var(--t5-bg); color: var(--t5-ink); }
+.lv-card.on { border-color: currentColor; }
+.lv-card .lv-code { justify-self: start; background: var(--surface); }
+.exam-stop { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--t5-bg); color: var(--t5-ink); }
+.exam-stop .chip { background: var(--surface); }
+.res > summary { cursor: pointer; font-weight: 700; }
+.res[open] > summary { margin-bottom: 10px; }
+.wst { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+.wst.s-0 { background: var(--surface-2); color: var(--muted); } .wst.s-1 { background: var(--t5-bg); color: var(--t5-ink); } .wst.s-2 { background: var(--t4-bg); color: var(--t4-ink); }
+.addw { display: grid; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.addw .g-input { margin: 0; }
+.addw .btn { justify-self: start; }
+/* oynatıcı */
+.ses-card { min-height: 220px; }
+.ses-foot { position: sticky; bottom: calc(70px + env(safe-area-inset-bottom)); padding: 8px 0; z-index: 5; }
+.ses-word { font: 700 34px/1.2 var(--serif); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ses-tr { font-size: 20px; color: var(--accent); margin: 6px 0; }
+.ses-sent { font: 500 22px/1.45 var(--serif); margin: 4px 0 12px; }
+.script { white-space: pre-line; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font: 400 17px/1.6 var(--serif); margin: 8px 0; }
+.ses-ta { width: 100%; min-height: 160px; font: 16px/1.5 var(--sans); padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); margin-top: 8px; }
+.talk-timer { font: 700 26px var(--sans); min-width: 64px; align-self: center; }
+.rate-seg { margin: 0; flex: none; }
+.btn.rec { background: var(--t3-bg); color: var(--t3-ink); border-color: transparent; }
+.heard { margin: 6px 0; line-height: 1.8; }
+.hw { background: var(--t4-bg); color: var(--t4-ink); border-radius: 5px; padding: 0 4px; }
+.mw { background: var(--t3-bg); color: var(--t3-ink); border-radius: 5px; padding: 0 4px; text-decoration: line-through; }
+.stat-row { display: flex; justify-content: center; gap: 28px; margin: 12px 0; }
+.stat-row > div { display: grid; }
+.stat-row b { font-size: 26px; }
+/* sınav */
+.exq { border: 0; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.exq legend { font-weight: 600; padding: 0; margin-bottom: 6px; float: left; width: 100%; }
+.exq label { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); cursor: pointer; }
+.exq.ok legend { color: var(--c-green); }
+.exq.bad legend { color: var(--c-red); }
+.exq label.ans { background: var(--t4-bg); color: var(--t4-ink); font-weight: 600; }
+/* Me */
+.srow { display: flex; align-items: center; gap: 10px; color: var(--text); padding: 4px 0; }
+.srow:hover { text-decoration: none; }
+.srow .level-bar { flex: 1; margin: 0; }
+.act-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.act-row:first-child { border-top: 0; }
+.act-row .tile-ico { color: var(--brand); }
+.course-card { background: var(--t1-bg); color: var(--t1-ink); }
